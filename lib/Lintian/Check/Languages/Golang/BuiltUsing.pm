@@ -1,8 +1,9 @@
 # languages/golang/built-using -- lintian check script -*- perl -*-
 #
-# Copyright © 2004 Marc Brockschmidt
-# Copyright © 2020 Chris Lamb <lamby@debian.org>
-# Copyright © 2020-2021 Felix Lechner
+# Copyright (C) 2004 Marc Brockschmidt
+# Copyright (C) 2020 Chris Lamb <lamby@debian.org>
+# Copyright (C) 2020-2021 Felix Lechner
+# Copyright (C) 2025 Maytham Alsudany <maytha8thedev@gmail.com>
 #
 # This program is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -16,7 +17,7 @@
 #
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, you can find it on the World Wide
-# Web at http://www.gnu.org/copyleft/gpl.html, or write to the Free
+# Web at https://www.gnu.org/copyleft/gpl.html, or write to the Free
 # Software Foundation, Inc., 51 Franklin St, Fifth Floor, Boston,
 # MA 02110-1301, USA.
 
@@ -26,15 +27,10 @@ use v5.20;
 use warnings;
 use utf8;
 
-use Const::Fast;
-
 use Moo;
 use namespace::clean;
 
 with 'Lintian::Check';
-
-const my $LEFT_SQUARE_BRACKET => q{[};
-const my $RIGHT_SQUARE_BRACKET => q{]};
 
 sub source {
     my ($self) = @_;
@@ -48,16 +44,16 @@ sub source {
     for my $installable ($control->installables) {
         my $installable_fields= $control->installable_fields($installable);
 
-        $self->hint(
-            'missing-built-using-field-for-golang-package',
-            "(in section for $installable)",
-            $LEFT_SQUARE_BRACKET
-              . 'debian/control:'
-              . $installable_fields->position('Package')
-              . $RIGHT_SQUARE_BRACKET
+        my $control_item= $self->processable->debian_control->item;
+        my $position = $installable_fields->position('Package');
+
+        $self->pointed_hint(
+            'missing-static-built-using-field-for-golang-package',
+            $control_item->pointer($position),
+            "(in section for $installable)"
           )
-          if $installable_fields->value('Built-Using')
-          !~ m{ \$ [{] misc:Built-Using [}] }x
+          if $installable_fields->value('Static-Built-Using')
+          !~ m{ \$ [{] misc:Static-Built-Using [}] }x
           && $installable_fields->value('Architecture') ne 'all';
     }
 

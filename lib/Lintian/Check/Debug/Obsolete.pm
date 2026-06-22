@@ -1,8 +1,8 @@
 # debug/obsolete -- lintian check script -*- perl -*-
 #
-# Copyright © 2004 Marc Brockschmidt
-# Copyright © 2020 Chris Lamb <lamby@debian.org>
-# Copyright © 2020-2021 Felix Lechner
+# Copyright (C) 2004 Marc Brockschmidt
+# Copyright (C) 2020 Chris Lamb <lamby@debian.org>
+# Copyright (C) 2020-2021 Felix Lechner
 #
 # This program is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -16,7 +16,7 @@
 #
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, you can find it on the World Wide
-# Web at http://www.gnu.org/copyleft/gpl.html, or write to the Free
+# Web at https://www.gnu.org/copyleft/gpl.html, or write to the Free
 # Software Foundation, Inc., 51 Franklin St, Fifth Floor, Boston,
 # MA 02110-1301, USA.
 
@@ -26,7 +26,6 @@ use v5.20;
 use warnings;
 use utf8;
 
-use Const::Fast;
 use List::SomeUtils qw(none);
 
 use Moo;
@@ -34,32 +33,29 @@ use namespace::clean;
 
 with 'Lintian::Check';
 
-const my $LEFT_SQUARE_BRACKET => q{[};
-const my $RIGHT_SQUARE_BRACKET => q{]};
-
 sub source {
     my ($self) = @_;
 
     my $control = $self->processable->debian_control;
 
-    my $KNOWN_LEGACY_DBG_PATTERNS= $self->profile->load_data('common/dbg-pkg');
+    my $KNOWN_LEGACY_DBG_PATTERNS= $self->data->load('common/dbg-pkg');
 
     for my $installable ($control->installables) {
         my $installable_fields = $control->installable_fields($installable);
 
         my $field = 'Package';
 
-        $self->hint(
-            'debian-control-has-obsolete-dbg-package',
-            $field,
-            "(in section for $installable)",
-            $LEFT_SQUARE_BRACKET
-              . 'debian/control:'
-              . $installable_fields->position($field)
-              . $RIGHT_SQUARE_BRACKET
+        my $control_item= $self->processable->debian_control->item;
+        my $position = $installable_fields->position($field);
+        my $pointer = $control_item->pointer($position);
+
+        $self->pointed_hint(
+            'debian-control-has-obsolete-dbg-package',$pointer,
+            "(in section for $installable)", $field
           )
           if $installable =~ m{ [-] dbg $}x
-          && none { $installable =~ m{$_}xms } $KNOWN_LEGACY_DBG_PATTERNS->all;
+          && (none { $installable =~ m{$_}xms }
+            $KNOWN_LEGACY_DBG_PATTERNS->all);
     }
 
     return;

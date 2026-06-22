@@ -1,7 +1,7 @@
 # archive/file/name/length -- lintian check script -*- perl -*-
 
-# Copyright © 2011 Niels Thykier <niels@thykier.net>
-# Copyright © 2021 Felix Lechner
+# Copyright (C) 2011 Niels Thykier <niels@thykier.net>
+# Copyright (C) 2021 Felix Lechner
 #
 # This program is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -15,7 +15,7 @@
 #
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, you can find it on the World Wide
-# Web at http://www.gnu.org/copyleft/gpl.html, or write to the Free
+# Web at https://www.gnu.org/copyleft/gpl.html, or write to the Free
 # Software Foundation, Inc., 51 Franklin St, Fifth Floor, Boston,
 # MA 02110-1301, USA.
 
@@ -50,9 +50,13 @@ sub always {
       if $self->processable->fields->declares('Auto-Built-Package');
 
     my $basename = basename($self->processable->path);
+    # remove salsaci suffix
+    my $nosalsabasename = $basename;
+    $nosalsabasename
+      =~ s/[+]salsaci[+]\d+[+]\d+(_[[:alnum:]]+\.[[:alnum:]]+)$/$1/;
 
     my $adjusted_length
-      = length($basename)
+      = length($nosalsabasename)
       - length($self->processable->architecture)
       + $LONGEST_ARCHITECTURE;
 

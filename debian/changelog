@@ -1,3 +1,1065 @@
+lintian (2.122.0) unstable; urgency=medium
+
+  [ Louis-Philippe Véronneau ]
+  * Add Maytham Alsudany as maintainer
+  * d/control: Bump Standards-Version to 4.7.2. No changes needed.
+
+  [ Maytham Alsudany ]
+  * Implement separate hint for when a language group code is used as a locale
+    (Closes: #1013946)
+  * Account for indented imports in Python stdlib-deprecation check
+    (Closes: #1084833)
+  * Add duke to list of known distributions
+  * Emit error when a trailing comma is present in the Maintainer field
+    (Closes: #1089649)
+  * Emit unknown-file-in-python-module-directory tag if __init__.py found in
+    dist-packages root (Closes: #1071061)
+  * Check for another old FSF address (Closes: #1080497)
+  * d/salsa-ci.yml: Disable bookworm-backports job
+  * Allow for "=" in --home option when checking
+    maintainer-script-lacks-home-in-adduser (Closes: #1055591)
+  * Emit warning when nproc is used in debian/rules (Closes: #1088671)
+  * Add support and checks for the Static-Built-Using field (Closes: #1050428)
+  * Decrease severity of spelling-error-in-binary tag to experimental
+  * Enable UNLINK option for tempfile created by Lintian::Storage::MLDBM
+    (Closes: #1014083)
+  * Lower severity of bash-completion-with-hashbang to pedantic
+    (Closes: #965327)
+  * Remove "./" from d/copyright glob before testing if it matches anything
+    (Closes: #1008479)
+  * Convert silent-on-rules-requiring-root to a classification hint
+    (Closes: #1091912)
+  * Allow sourcing init-functions from /usr/lib as well (Closes: #1099868)
+  * Update check for dependency on python3-numpy-abi (Closes: #1094364)
+  * Replace reference to non-existent "unpack_errors" property with
+    "unpack_messages" (Closes: #1065175)
+  * Add testcase for filename with the "+" sign in a DEP5 copyright file
+
+  [ Christoph Biedl ]
+  * Adjust i386 architecture detection (Closes: #1100664)
+
+  [ Samuel Thibault ]
+  * data/binaries/arch-regex: Add hurd-amd64 case
+
+  [ Christopher Obbard ]
+  * Correctly determine if package has been built with golang (Closes: #947630)
+
+  [ Timo Paulssen ]
+  * When "info" is set, also have tag descs in html
+
+  [ Charles Short ]
+  * Add profile for eLxr Linux
+
+  [ Bo YU ]
+  * Update build-depends with libperl-critic-community-perl to replace
+    libperl-critic-freenode-perl. (Closes: #1101405)
+
+ -- Louis-Philippe Véronneau <pollo@debian.org>  Fri, 28 Mar 2025 14:43:21 -0400
+
+lintian (2.121.2) unstable; urgency=medium
+
+  [ Louis-Philippe Véronneau ]
+  * Make code perltidy again
+  * Revert deletion of debian/source/local-options
+  * refresh data for Policy 4.7.2. Thanks to vimerbf for trying to fix this
+    issue.
+
+  [ Maytham Alsudany ]
+  * Update list of deprecated cdbs makefiles and update test.
+    Thanks to Alexandre Detiste (Closes: #1099899, #1100238)
+
+ -- Louis-Philippe Véronneau <pollo@debian.org>  Wed, 19 Mar 2025 17:50:19 -0400
+
+lintian (2.121.1+nmu1) unstable; urgency=medium
+
+  * Non-maintainer upload.
+  * d/clean: Add trailing slashes to directories to fix clean
+    rule.
+  * t: Disable tests that fail with dpkg/1.22.12 and newer until
+    the maintainer can have a look at a better fix.
+    (Closes: #1092092, #1092381)
+
+ -- Niels Thykier <niels@thykier.net>  Sun, 16 Feb 2025 10:44:57 +0000
+
+lintian (2.121.1) unstable; urgency=medium
+
+  * Source-only upload. No changes.
+
+ -- Louis-Philippe Véronneau <pollo@debian.org>  Thu, 05 Dec 2024 15:52:11 -0500
+
+lintian (2.121.0) unstable; urgency=medium
+
+  [ Louis-Philippe Véronneau ]
+  * Add new binary package lintian-doc
+  * Remove mentions of the old lintian.debian.org infra from the documentation
+
+  [ Helmut Grohne ]
+  * Diagnose files in aliased locations
+
+  [ Santiago Ruano Rincón ]
+  * Warn about dependency on obsolete bootstrap packages (Closes: #1086740)
+
+ -- Louis-Philippe Véronneau <pollo@debian.org>  Thu, 05 Dec 2024 14:37:45 -0500
+
+lintian (2.120.0) unstable; urgency=medium
+
+  * Summary of tag changes:
+    + Added:
+      - dep3-format-patch-author-or-from-is-better
+      - invalid-dep3-format-patch-bug-field-default-value
+      - invalid-dep3-format-patch-bug-not-contain-url
+      - invalid-dep3-format-patch-maybe-bug-debian
+      - invalid-dep3-format-patch-no-description-and-subject
+      - invalid-dep3-format-patch-no-origin
+      - invalid-dep3-format-patch-origin-field-default-value
+      - invalid-dep3-format-patch-wrong-bug-debian-url
+      - invalid-dep3-format-patch-wrong-last-update
+
+  [ Louis-Philippe Véronneau ]
+  * depends-on-obsolete-package: reduce the severity to warning.
+    (Closes: #1029187)
+
+  [ Timo Paulssen ]
+  * Don't re-check if python is in dependencies for every file.
+  * Make File::Contents::LineLength::visit_patched_files a bit faster.
+
+  [ Simon Quigley ]
+  * Add "plucky" as a known Ubuntu distribution.
+
+  [ Nicolas Peugnet ]
+  * Indent some lists with a single space to fix console output.
+  * Indent descriptions with a single space.
+  * Fix some obvious broken links to man pages.
+  * Fix clearly invalid Markdown tag descriptions.
+  * Fix some more invalid <code> tags in literal blocks.
+  * Indent some text to turn them into literal blocks.
+
+  [ Yavor Doganov ]
+  * Don't emit package-contains-documentation-outside-usr-share-doc for .gorm
+    files and GNUstep docs. (Closes: #1084465).
+
+  [ Andrea Pappacoda ]
+  * Do not raise silent-on-rules-requiring-root if dpkg-build-api is v1 or
+    newer. (Closes: #1057176)
+
+  [ Hideki Yamane ]
+  * Extend DEP3 check.
+
+  [ наб ]
+  * command-with-path-in-maintainer-script: recommend command -v (standard
+    built-in) instead of which (some program).
+
+ -- Louis-Philippe Véronneau <pollo@debian.org>  Sat, 02 Nov 2024 16:13:21 -0400
+
+lintian (2.119.0) unstable; urgency=medium
+
+  [ Blair Noctis ]
+  * Add fish completions for lintian, lintian-explain-tags,
+    lintian-annotate-hints.
+
+  [ Louis-Philippe Véronneau ]
+  * Recommend node-async instead of the now removed libjs-async.
+    (Closes: #1082761)
+  * Mark 'source-is-missing' as Experimental.
+  * Remove string interpolations from uses-deprecated-python-stdlib tag
+    description.
+
+  [ Otto Kekäläinen ]
+  * Salsa CI: Remove unnecessary autopkgtest timeout check.
+  * Minor improvements to CONTRIBUTING.md.
+
+  [ Bas Couwenberg ]
+  * Java 21 is now default. (Closes: #1080352)
+
+  [ Petter Reinholdtsen ]
+  * Extended AppstreamMetadata check to validate XML content.
+
+  [ Rebecca N. Palmer ]
+  * Improve uses-deprecated-python-stdlib. (Closes: #1077324)
+
+  [ Andrius Merkys ]
+  * Compare parsed version strings of YAML::XS. (Closes: #1082612)
+
+  [ Adrian Bunk ]
+  * source-nmu-has-incorrect-version-number: Fix false positive for +deb*u*
+    versions.
+
+ -- Louis-Philippe Véronneau <pollo@debian.org>  Sun, 29 Sep 2024 15:16:45 -0400
+
+lintian (2.118.2) unstable; urgency=medium
+
+  * Validate domain's TLD when checking for bogus-mail-host. (Closes: #1081316)
+  * Fix typo in documentation
+
+ -- Louis-Philippe Véronneau <pollo@debian.org>  Tue, 10 Sep 2024 21:46:32 -0400
+
+lintian (2.118.1) unstable; urgency=medium
+
+  [ Louis-Philippe Véronneau ]
+  * Fix false-positive for uses-deprecated-python-stdlib tag (Closes: #1077324)
+  * Add myself to the uploaders
+
+  [ Bastien Roucariès ]
+  * Refresh data
+  * Document release
+
+ -- Louis-Philippe Véronneau <pollo@debian.org>  Sun, 01 Sep 2024 19:45:56 -0400
+
+lintian (2.118.0) unstable; urgency=medium
+
+  * Retroactively add missing entry to the 2.117.1 changelog entry
+    (Closes: #1077557)
+  * Bump version due to tag added in 2.117.1
+  * Use C.UTF8 locale for building documentation (fix a FTBFS)
+
+ -- Bastien Roucariès <rouca@debian.org>  Tue, 30 Jul 2024 09:21:17 +0000
+
+lintian (2.117.1) unstable; urgency=medium
+
+  * Summary of tag changes:
+    + Added:
+      - gir-package-name-does-not-match
+      - package-installs-deprecated-python2-path
+      - systemd-alternatives
+      - systemd-diversion
+      - uses-deprecated-python-stdlib
+    + Removed:
+      - uses-python-distutils
+
+  [ Axel Beckert ]
+  * Retroactively mention #1033894 in previous changelog entry.
+  * data/changes-file/known-dists: Add trixie and forky
+  * Refresh data (fonts and debhelper add-ons and commands)
+  * Refresh data (add-ons, commands, fonts)
+
+  [ Otto Kekäläinen ]
+  * Salsa-CI: Extend autopkgtest job timeout to 3h by default
+  * Declare compliance with Debian Policy 4.7.0
+  * Salsa-CI: Run both current and new Lintian to
+    ensure full compatibility
+
+  [ Bastien Roucariès ]
+  * Avoid an error with recent dpkg tools
+  * Workarround failure with recent gcc
+  * invalid-versioned-provides could not be anymore tested
+    due to dpkg-dev change
+  * rebuild against dh-elpa >=2.1.5 (Closes: #1077112)
+
+  [ Simon McVittie ]
+  * gobject-introspection | dh-sequence-gir implements dh --with=gir
+    (Closes: #964290, #1063709)
+  * gir: Also look for GIR XML in /usr/lib/${DEB_HOST_MULTIARCH}/gir-1.0
+  * t/recipes/checks/desktop/gnome/gir: Install multiarch files correctly
+  * t: Assert that desktop/gnome/gir checks are done on multiarch locations
+  * t: Exercise the good (no warnings) case for multiarch desktop/gnome/gir
+  * tags: Describe preferred Provides for typelib-package-name-does-not-match
+  * tags: Mention the multiarch directory for public GIR XML
+  * tags: Say how to add Depends/Provides for gir-missing-typelib-dependency
+  * t: Catch up with best practices for GIR XML packaging
+  * desktop/gnome/gir: Check for GIR XML canonical naming
+  * data: Add nogir as a known build-profile
+
+  [ Louis-Philippe Véronneau ]
+  * missing-prerequisite-for-pyproject-backend: add support for whey
+  * Modify checks for the python3-pdm-pep517 -> python3-pdm-backend rename.
+  * New tag: uses-deprecated-python-stdlib
+  * New tag: package-installs-deprecated-python2-path (Closes: #1033294)
+  * Refactor 'python-module-in-wrong-location' check
+
+  [ Nilesh Patra ]
+  * Obsolete package python3-pdm-pep517 replaced by python3-pdm-backend
+  * Remove strict check for comma in "Origin" field in DEP3 header
+  * [ci skip] Revert "Remove strict check for comma in "Origin" field in
+    DEP3 header"
+
+  [ James McCoy ]
+  * t: Fix compilation failures with dpkg 1.22.6 (Closes: #1066261)
+
+  [ Colin Watson ]
+  * Add alioth-lists.debian.net to team maintenance check
+
+  [ Simon Quigley ]
+  * Add "oracular" as a known Ubuntu distribution.
+
+  [ Bo YU ]
+  * Update debian-policy for 4.7.0
+
+  [ Kentaro Hayashi ]
+  * ci: check longer timeout for autopkgtest
+
+  [ Luca Boccassi ]
+  * Upgrade the severity of missing-systemd-service-for-init.d-script from
+    warning to error.
+  * Raise an error when diversions/alternatives are used for systemd
+    files.
+  * wrong-path-for-interpreter: allow aliased locations (Closes: #1051338)
+
+  [ Mattias Ellert ]
+  * Fix regex replacement for transition suffix g
+  * Only remove transition suffices when preceded by a digit
+  * Add transition suffix t64 for 64 bit time_t transition
+
+  [ William Desportes ]
+  * Improve CONTRIBUTING.md
+
+  [ Edu Gómez Escandell ]
+  * Fix inconsistencies in documentation of lintian-explain-tags
+
+  [ Andrius Merkys ]
+  * Rewrite files/contents/line-length in a more effective manner.
+  * Drop unused semicolor counting code from lib/Lintian/Check/Files/SourceMissing.pm
+  * Speed up files/source-missing check
+
+ -- Bastien Roucariès <rouca@debian.org>  Sat, 27 Jul 2024 21:39:04 +0000
+
+lintian (2.117.0) unstable; urgency=low
+
+  The "One Year Later" Release.
+
+  * Summary of tag changes:
+    + Removed:
+      - package-supports-alternative-init-but-no-init.d-script
+
+  [ Multiple developers multiple times ]
+  * Refresh data. (Re-adds the Loongson 64 architecture, see #1028654)
+  * Run perltidy
+
+  [ Axel Beckert ]
+  * Fix "Use of uninitialized value $LINTIAN_CFG" in debug output.
+  * data/spelling/corrections: Drop valid word "resizeable".
+  * Salsa CI: add bookworm-backports, drop buster-backports.
+  * Fix test suite issues caused by usrmerge changes in debhelper.
+  * Udev+AppstreamMetadata checks: Detect udev rules also under /usr/lib/.
+  * Add b-d on debhleper ≥ 13.11.8~ if testsuite is run at build time.
+  * L::C::B::Corrupted::check_elf_issues(): Return immediately if file is
+    no ELF file. Thanks to Corvin Köhne via MR !486.
+  * L::Data: Rename one usage of $releases to $stylesheets. (Fixes copy
+    and paste error.)
+  * L::Data: lintian.d.o no more exists, so don't fetch files from there.
+  * Add minimal test for "@recommends@" from !464 to "testsuite-general".
+  * Salsa CI: Drop backports to bullseye (oldstable): Testsuite requires a
+    newer debhelper version than available in bullseye-backports.
+  * private/generate-tag-summary --in-place: Avoid mojibake by not
+    double-encoding UTF-8.
+
+  [ Andreas Beckmann ]
+  * dh_dkms is now provided by dh-dkms instead of dkms. (See #1013417)
+
+  [ Simon McVittie ]
+  * Add test coverage for #1027744.
+  * Treat man pages as optional for executables in /usr/libexec/.
+  * Add test asserting that man pages are not required for libexec binaries.
+  * obsolete-packages: Report gnome-common as obsolete.
+  * tags: Raise typelib-not-in-multiarch-directory to warning level.
+
+  [ Guido Günther ]
+  * Add byzantium and octarine as known PureOS distributions.
+
+  [ Hideki Yamane ]
+  * Disable BLHC and BUILD_PACKAGE_ANY in debian/salsa-ci.yml.
+
+  [ Simon Quigley ]
+  * Add "mantic" and "noble" as a known Ubuntu distributions.
+
+  [ Nilesh Patra ]
+  * Make lintian recognize fasttrack as a dist.
+  * Update known dists and oldstable epoch. (Closes: #1033894)
+  * autopkgtest fix: Update badnocredit.raw for updated Adobe license tag
+    check.
+  * Fix rootless-builds.txt location in lintian tags. (Closes: #1051538)
+  * Don't check for "RECORD" in .dist-info, they are now always excluded.
+
+  [ Bastien Roucariès ]
+  * Detect embedded yajl and libzstd.
+  * Add lodash for embedded JavaScript library.
+  * Add node-pako as embedded library.
+  * Improve detection of node-pako.
+  * Add node-jzip-utils for detection of embedded JavaScript.
+  * Detect node-jzip as embedded JavaScript
+  * Add a punycode and codemirror JavaScript library.
+  * Remove "salsaci" suffix for length test.
+
+  [ James Addison ]
+  * Fix license-problem-font-adobe-copyrighted-fragment-no-credit.
+
+  [ Paul Wise ]
+  * Add 01.org to the list of obsolete domains.
+
+  [ Shengjing Zhu ]
+  * Adapt testsuite to groff 1.23 warning message. (Closes: #1042049)
+
+  [ Thompson, Brian ]
+  * Make SVG graphs more understandable by adding the tag name.
+
+  [ Agathe Porte ]
+  * Add missing closing parens in invalid-field-for-derivative.tag.
+
+  [ Benjamin Drung ]
+  * Exclude not-binnmuable-* tags in ubuntu/main profile. (LP: #2026208)
+
+  [ Sebastian Crane ]
+  * Detect recent versions of the Lua interpreter.
+
+  [ Gioele Barabucci ]
+  * Remove obsolete tag
+    "package-supports-alternative-init-but-no-init.d-script".
+
+  [ Louis-Philippe Véronneau ]
+  * missing-prerequisite-for-pyproject-backend: add support for meson.
+  * missing-prerequisite-for-pyproject-backend: add support for sipbuild.
+
+  [ Jiajie Chen ]
+  * arch-regex: Add loong64 support.
+
+  [ Alexandre Detiste ]
+  * obsolete-packages: Add "pkg-config => pkgconf".
+
+  [ Richard Lewis ]
+  * Add *~ to ".gitignore".
+  * Fix exit code when --show-overrides is given and an 'error' tag is
+    overridden. Also add a test for it. (Closes: #1019690)
+  * Update testsuite documentation.
+
+  [ Emilio Pozuelo Monfort ]
+  * Don't emit source-nmu-has-incorrect-version-number for stable updates.
+    (Closes: #1022759)
+
+  [ Valentin Vidic ]
+  * Allow @recommends@ as autopkgtest dependency.
+
+ -- Axel Beckert <abe@debian.org>  Mon, 05 Feb 2024 21:58:11 +0100
+
+lintian (2.116.3) unstable; urgency=medium
+
+  The "FFP3 (Fixing False Positives, Three Small Changes)" Release.
+
+  [ Axel Beckert ]
+  * Refresh data. (Loong64 removed from two lists, some fonts and dh_cruft
+    added.)
+
+  [ Simon McVittie ]
+  * obsolete-packages: libegl1-mesa-dev is not obsolete.
+
+  [ Andreas Beckmann ]
+  * archive-liberty-mismatch: Add exception for 'non-free-firmware binary
+    package build from non-free source package'. (Closes: #1030325)
+
+ -- Axel Beckert <abe@debian.org>  Sun, 05 Feb 2023 09:10:20 +0100
+
+lintian (2.116.2) unstable; urgency=medium
+
+  The "FFP2 (Fixing False Positives, too)" Release.
+
+  [ Axel Beckert ]
+  * Add private script to automate post release version bump.
+  * Fix typo in previous debian/changelog entry. Thanks Lintian! ;-)
+  * Mention that #1024039 got closed by 2.116.1 in its changelog entry.
+  * [Testsuite] Check tag files and docs with spellintian. Thanks to
+    Sylvestre Ledru for noticing the typos this check now finds.
+  * Fix duplicate words and one more typo found by
+    spellintian-textual-content.t.
+  * "currectly" can be a misspelling of "correctly" or "currently"
+  * Fix spellintian false positives found by spellintian-textual-content.t:
+    + "these package" followed by a plural, e.g. "these package sections",
+    + Double word with closing parenthesis inbetween. (So far only opening
+      parentheses were whitelisted.)
+  * Add testsuite check for missing-pkg-php-tools-addon false positive
+    with dh-sequence-phpcomposer. (See MR !438.)
+  * Add testsuite check for a vcs-field-has-unexpected-spaces false
+    positive. (See #1023155 and MR !422.)
+  * debian-rules-uses-unnecessary-dh-argument: Also report found and
+    minimum dh compat level. Additionally also rephrase tag description to
+    no more say "this debhelper compatibility level". Thanks to Anthony
+    Fok for making us aware of the issue in MR !451.
+
+  [ Cyril Brulebois ]
+  * Teach the is_non_free attribute about the non-free-firmware section.
+  * Stop checking for Standards-Version for installer-only (i.e. udeb)
+    packages. (Closes: #991533)
+
+  [ Andreas Beckmann ]
+  * backports-upload-has-incorrect-version-number: Fix salsaci version
+    regexp again.  (Closes: #1024361)
+
+  [ Sylvestre Ledru ]
+  * Fix some typos in the doc.
+
+  [ William Desportes ]
+  * missing-pkg-php-tools-addon: Allow dh-sequence-phpcomposer as
+    alternative to pkg-php-tools-addon.
+  * Lintian::Check::Files::SourceMissing: Ignore files in
+    debian/missing-sources/. Fixes false positives in source-is-missing,
+    source-contains-prebuilt-javascript-object and friends.
+
+  [ Tino Didriksen ]
+  * vcs-field-has-unexpected-spaces: Allow any order of git branch and
+    path. (Closes: #1023155) Thanks to Bradford D. Boyle for the bug
+    report.
+
+  [ Johannes Schauer Marin Rodrigues ]
+  * Multiarch terminology: Use "qualifier" instead of "acceptor": Update
+    tag descriptions of rules-require-build-prerequisite and
+    missing-build-depends-for-clean-target-in-debian-rules. Also rename
+    method multiarch_acceptor() to multiarch_qualifier() in
+    Lintian::Relation::Predicate.
+
+ -- Axel Beckert <abe@debian.org>  Sun, 29 Jan 2023 09:32:16 +0100
+
+lintian (2.116.1) unstable; urgency=medium
+
+  The "No More Neglected Autopkgtest Architectures" Release.
+
+  [ Axel Beckert ]
+  * bitbucket.org no more supports Mercurial.
+  * [Testsuite] Fix armhf+i386-only test binaries-missing-lfs. Should fix
+    autopkgtest on these architectures.
+  * unknown-section description: Factorize explanations to avoid
+    repetitions as suggested by Cyril Brulebois. (See also below.)
+  * Fix remaining i386 testsuite issues due to missing brackets.
+  * Don't emit inconsistent-appstream-metadata-license with "MIT !=
+    Expat". (Closes: #1029055)
+  * Update Lintian User's Manual for pointed hints in tags and overrides.
+    Thanks to Soren Stoutner. (Closes: #1029177)
+  * Whitelist Autobuild, Go-Import-Path, and Ruby-Versions from
+    unknown-field. (Closes: #1014885)
+  * Don't emit spare-manual-page for binaries in /usr/libexec/.
+    (Closes: #1027744)
+  * Refresh static data.
+  * data/java/constants: Default is now Java17, versions available up to
+    Java21. (Closes: #1024039)
+
+  [ Cyril Brulebois ]
+  * Add non-free-firmware to known archive areas.
+
+  [ William Desportes ]
+  * Fix lintian package-contains-documentation-outside-usr-share-doc
+    matches python files and robots.txt. (Closes: #997987, #976636)
+  * Add more typo fixes.
+
+ -- Axel Beckert <abe@debian.org>  Mon, 23 Jan 2023 03:32:04 +0100
+
+lintian (2.116.0) unstable; urgency=medium
+
+  The "Crowd Merging" Release.
+
+  * Summary of tag changes:
+    + Added:
+      - dbus-policy-in-etc
+      - homepage-github-url-ends-with-dot-git
+      - homepage-gitlab-url-ends-with-dot-git
+      - homepage-salsa-url-ends-with-dot-git
+      - uses-pdm-cli
+      - uses-python-distutils
+    + Removed:
+      - init.d-script-needs-depends-on-lsb-base
+      - old-dpmt-vcs
+      - old-papt-vcs
+      - python-teams-merged
+
+  [ Sebastian Ramacher ]
+  * Revert "Turn embedded-library into a classification tag. (Closes:
+    #932634)". The tag embedded-library is used by FTP masters for
+    automatic rejects.  So let's revert this change. First, #932634 has
+    seen no coordination with FTP masters. Second, it confuses developers
+    when their packages get rejected for tags that are not emitted
+    locally.
+
+  [ Simon McVittie ]
+  * obsolete-packages: Add some more transitional packages.
+  * desktop/dbus: Check for dbus policy files installed into /etc/.
+    (Closes: #1006631)
+  * Don't emit very-long-line-length-in-source-file for REUSE licenses.
+    (Closes: #1013314)
+
+  [ Bastien Roucariès ]
+  * Run test suite at build time except on Salsa.
+  * Fix warning: cannot run debian/readme check on
+    package binary:postgresql-15_15~beta2-2+salsaci_amd64
+    (Closes: #1014175)
+  * Refresh data.
+  * L…/C…/Files/PrivacyBreach.pm: Run lc in sliding windows block.
+
+  [ Axel Beckert ]
+  * data/spelling/corrections: Remove valid word "licence".
+  * Fix typos and add missing changelog items in 2.115.3 release.
+  * .gitignore: Also ignore debian/*.debhelper files and drop wrong
+    trailing slash for doc/lintian.html.
+  * private/refresh-virtual-packages-data: Replace "egrep" with "grep -E".
+  * Replace "egrep" and "fgrep" in all test suite dummy packages with "grep
+    -E/-F".
+  * Add build-dependencies of the test suite.
+  * Fix test broken by dpatch removal.
+  * Fix test broken by updating the list of virtual packages.
+  * Extend spellintian.t to check all listed misspellings against dictionaries.
+    Add test suite build dependencies on liblist-someutils-perl, wamerican
+    and wbritish. (Closes: #1019541)
+  * Make spellintian.t to use the installed corrections list under autopkgtest.
+  * t/scripts/tags/fields.t: Allow running with just "prove -l".
+  * Remove spelling corrections which are valid words and now caught by
+    the new spellintian.t check against English dictionaries.
+    (Closes: #1019235)
+  * Remove valid word "tye" from data/spelling/corrections.
+  * Remove spelling correction for "curren", it's a valid HTML entity.
+  * Refresh data: Adds Debian Policy 4.6.2 and Loong64 architectures among
+    other things.
+  * Declare compliance with Debian Policy 4.6.2.
+  * Make test for generate-tag-summary more precise and properly cover all
+    cases.
+  * out-of-date-/newer-standards-version: Only output the significant
+    digits of the current policy version.
+  * Salsa CI: Override the lintian version being used to the just built
+    version.
+  * Extend desc-fields.t to only accept known field names, see #1025868.
+  * Fix singular vs plural field name typo. (Fixes ½ of #1025868)
+  * debian/copyright: Bump my copyright years to 2023.
+  * Make "lintian --version" emit versions unique per commit if run from a
+    git checkout.
+  * Fix read error with libpath-tiny-perl ≥ 0.142 if debian/templates is a
+    directory. Thanks to Salvatore Bonaccorso and src:linux. :-)
+  * Fix arm64 autopkgtest by using a shell script as example instead of a
+    compiled C binary for testing bin-sbin-mismatch. Also fix that so far
+    on other architectures there was a bin-sbin-mismatch false negative
+    accepted by the test suite while the true positive on arm64 hadn't
+    been accepted by the test suite. (Closes: #1025868)
+  * inconsistent-appstream-metadata-license:
+    + Versions with trailing ".0" are equivalent to versions without
+      (Closes: #1002053)
+    + Normalize comparison (-or-later/+, -only suffix)
+    + Tag description: Text improvements; add direct reference to
+      AppStream metadata_license tag specification. (Closes: #1014956)
+  * Unpack orig.tar: Ignore warnings about tar ignoring tar ball
+    peculiarities. (Closes: #1028975)
+  * Fix error with Path::Tiny ≥ 0.142 when searching for upstream
+    signatures. (Closes: #1028274)
+  * license-problem-php-license: Also refer to
+    https://ftp-master.debian.org/php-license.html
+  * Delete dangling symlink reporting/harness. (Closes: 1027323)
+  * spellintian.t: Make sure that no bad spelling is used as good spelling
+    of another bad spelling. Prompted by #1027399. Add build-dependency on
+    "libarray-utils-perl <!nocheck>" and autopkgtest dependency for that.
+  * Fix bad spellings that were used as good spelling for another bad
+    spelling. (Closes: #1027399)
+  * Do not emit executable-stack-in-shared-library on MIPS architectures
+    for now. (Closes: #1025436, see also #1022787)
+  * run-private-scripts.t:
+    + Do not run auto-reject-diff as it requires network access.
+    + Skip generate-tag-summary without git.
+    Thanks Louis-Philippe Véronneau!
+
+  [ Akbarkhon Variskhanov ]
+  * debian/control: Bump Standards-Version in Description.
+
+  [ Simon Quigley ]
+  * Add "lunar" as a known Ubuntu distribution.
+
+  [ billchenchina ]
+  * README.md: use zless for lintian.txt.gz.
+
+  [ Philip Hands ]
+  * Accept bpo...+salsaci versions. (Closes: #1024361)
+
+  [ Aurélien COUDERC ]
+  * Add SingleMainWindow to known-desktop-keys.
+
+  [ Johannes Schauer Marin Rodrigues ]
+  * transitional-package-not-oldlibs-optional: Developer reference section
+    6.7.7 is now 6.8.7.
+  * Remove init.d-script-needs-depends-on-lsb-base and add lsb-base to
+    obsolete-packages. (Closes: #1019851)
+
+  [ Louis-Philippe Véronneau ]
+  * missing-prerequisite-for-pyproject-backend: Add support for
+    pdm-pep517.
+  * uses-pdm-cli: Create new tag.
+  * Fix false-positive for missing-build-dependency-for-dh-addon when
+    using dh-sequence-python3. (Closes: #1016147)
+  * Add new tag 'uses-python-distutils' to warn people of the Python
+    distutils deprecation.
+  * Remove tag 'python-teams-merged', as this transition has been done and
+    no package in the archive raises it anymore.
+  * Remove tags 'old-dpmt/papt-vcs', as this transition has been done and
+    no package in the archive raises them anymore.
+  * Rework the 'package-is-team-maintained' tag.
+  * Mark 'very-long-line-length-in-source-file' as experimental, because
+    of the high number of false-positives.
+  * Update known autopkgtest restrictions to add 'needs-sudo'.
+  * Mark the 'update-debian-copyright' tag as experimental.
+    (Closes: #1025644)
+  * Fix false-positive for missing-prerequisite-for-pyproject-backend when
+    the backend is specified as a Build-Depends-Indep. (Closes: #1025164)
+  * missing-prerequisite-for-pyproject-backend: Add support for hatchling.
+  * Add 'autopkgtest-pkg-pybuild' as known autopkgtest testsuite.
+  * Make sure pybuild-plugin-pyproject is registered as a valid
+    prerequisite for dh-python3.
+
+  [ Edward Betts ]
+  * spelling: Add a correction.
+  * dh-sequence-vim-addon pulls in dh-vim-addon.
+  * GitHub, GitLab and Salsa URLs shouldn't end with ".git" in Homepage
+    header.
+
+  [ Fatih Altun ]
+  * Add "yirmiuc" as a known Pardus distribution.
+
+  [ William Desportes ]
+  * data: Register .{dbf,shp,shx,sbx,sbn,qix} ESRI file extensions.
+  * Fix false positive for license-problem-php-license for pear.php.net
+    source code.
+
+  [ Luca Boccassi ]
+  * missing-systemd-service-for-init.d-script: Mention future deprecation
+    of generator.
+
+  [ Christoph Biedl ]
+  * Lintian::Index::FileTypes: Call "file" with "--raw" to unbreak test
+    suite with file/libmagic ≥ 5.42. (Closes: #1026920)
+
+ -- Axel Beckert <abe@debian.org>  Tue, 17 Jan 2023 01:37:56 +0100
+
+lintian (2.115.3) unstable; urgency=medium
+
+  The "RPB (Restore Previous Behavior)" Release.
+
+  [ Gioele Barabucci ]
+  * experimental-to-unstable-without-comment: Fix regex (Closes: #101387)
+
+  [ Axel Beckert ]
+  * Recognise many more binary file type suffixes (Closes: #1014156)
+
+  [ Guillem Jover ]
+  * Add pedantic hint for OpenPGP files named after
+    specific implementations
+  * Add more extensions for OpenPGP files
+  * In the US "cancelation" is a valid spelling of "cancellation"
+  * Rename debian-watch-does-not-check-gpg-signature
+    tag to say openpgp
+  * Fix --fail-on to revert to original default on error
+    (Closes: #995492)
+
+  [ Francois-Xavier Le Bail ]
+  * spelling: Add several corrections.
+
+  [ Bastien Roucariès ]
+  * Restore sliding windows (Closes: #993613)
+  * Add myself as uploaders
+
+  * Summary of tag changes:
+    + Added:
+      - debian-watch-does-not-check-openpgp-signature
+      - openpgp-file-has-implementation-specific-extension
+    + Removed:
+      - debian-watch-does-not-check-gpg-signature
+
+ -- Bastien Roucariès <rouca@debian.org>  Sun, 28 Aug 2022 08:31:41 +0000
+
+lintian (2.115.2) unstable; urgency=medium
+
+  The "FFP (Fixing False Positives)" Release.
+
+  [ Axel Beckert ]
+  * Automate importing of Debian archive sections. Thanks to Andrius
+    Merkys. (Closes: #973308)
+  * Make more testsuite scripts being able to simply run under "prove -l".
+  * Move libio-prompt-tiny-perl dependency to debian/tests/control.
+    Cherry-picked from Ubuntu's patches. (LP: #1959004)
+  * Recognise Mac OS X icons (.icns), SQLite files (.sqlite and .sqlite3)
+    and PDF (.pdf) documents as binary files.
+  * Allow HTML files in /usr/share/gtk-doc/html/. (Closes: #970275)
+    Thanks to Simon McVittie, Daniel Kahn Gillmor and Unit193!
+  * Refresh (fonts) data.
+  * Also check dh level for missing-build-dependency-for-dh-addon, not
+    just for missing-build-dependency-for-dh_-command. (Closes: #1000610)
+  * Retroactively mention commit fcaded19 in debian/changelog entry of
+    2.115.0 as it was erroneously marked with "Gbp-Dch: Ignore".
+
+  [ Guillem Jover ]
+  * data/fields/name_section_mappings: Add golang section (Closes:
+    #880701)
+
+  [ Rafael Laboissière ]
+  * Ignore files /var/lib/ocaml/lintian/*.info in test for
+    package-contains-documentation-outside-usr-share-doc (Closes:
+    #1009679)
+
+ -- Axel Beckert <abe@debian.org>  Wed, 29 Jun 2022 02:56:42 +0200
+
+lintian (2.115.1) unstable; urgency=medium
+
+  The "Things we never tested" Release.
+
+  [ Axel Beckert ]
+  * Write a test which catches run-time errors of lightweight private
+    scripts. Triggered by libconfig-model-dpkg-perl's autopkgtest failure
+    since it runs private/latest-policy-version and failed.
+  * Fix private/latest-policy-version: $p…->policy_releases →
+    $p…->data->policy_releases. Seems to have been forgotten when
+    policy_releases() moved from Lintian::Profile to Lintian::Data.
+    Should fix libconfig-model-dpkg-perl's autopkgtest failure.
+  * Fix documentation of Lintian::Data->new().
+  * Switch all GPL URLs in boilerplates and debian/copyright to HTTPS.
+  * Add a debian/duck-override file with some false positives. Lintian is
+    now also DUCK-clean!
+
+  [ Simon McVittie ]
+  * data: Register *.xcf as binary files
+
+ -- Axel Beckert <abe@debian.org>  Tue, 21 Jun 2022 20:53:27 +0200
+
+lintian (2.115.0) unstable; urgency=medium
+
+  The Lintian Resurrection Release.
+
+  * Summary of tag changes:
+    + Added:
+      - alien-tag
+      - chown-with-dot
+      - conflicting-test-fields
+      - declare-python-versions-for-test
+      - drop-python-version-declaration
+      - invalid-override-restriction
+      - missing-prerequisite-for-pyproject-backend
+      - old-devhelp-standard
+      - stray-devhelp-documentation
+      - test-leaves-python-version-untested
+      - uses-poetry-cli
+    + Removed:
+      - crossing-screens
+      - debhelper-compatibility-level-not-a-number
+      - debian-tests-control-and-control-autodep8
+      - exclusive-runtime-tests-field
+      - package-contains-devhelp-file-without-symlink
+
+  [ Axel Beckert ]
+  * Adopting Lintian. (Changes #1012289 from ITA to pure RFH.)
+    + Remove Chris Lamb from Uploaders (see #1012289) and re-add myself.
+  * Workarounds until
+    https://github.com/Perl-Critic/Perl-Critic/issues/925 is fixed:
+    + Replace all occurrences of "Copyright ©" with "Copyright (C)" again.
+    + Remove unnecessary usage of UTF-8 from bin/lintian.
+    + Replace UTF-8 characters in mostly Copyright comments.
+    + Replace UTF-8 characters in code with \N{…}.
+  * Remove literal unicode character U+0334 COMBINING TILDE OVERLAY which
+    likely had been added accidentally. (Triggered by the symptoms of
+    https://github.com/Perl-Critic/Perl-Critic/issues/925, but permanent.)
+  * Update copyright years in debian/copyright.
+  * Run perltidy over lib, bin/lintian, private/refresh-perl-provides,
+    private/runtests and several files in t/scripts/.
+  * data/…/perl-provides updated by running "debian/rules
+    refresh-perl-provides".
+  * Add Felix Lechner to debian/copyright based on copyright statements
+    elsewhere. Thanks for all your contributions!
+  * Update t/recipes/README: "debian/rules runtests" → "private/runtests"
+  * Follow module renaming: Perl::Critic::Freenode → Perl::…::Community.
+  * t/s…/h…/tag-coverage.t: Replace "$ENV{'LINTIAN_BASE'}" with
+    "$ENV{'LINTIAN_BASE'} // '.'" to be able to run it with "prove -l".
+  * init.d-general check: Avoid relying on line numbers in #DEBHELPER#
+    replacement code.
+  * very-long-line-length-in-source-file: Ignore files listed in new data
+    file binary-file-extensions. (Closes: #1005046)
+  * Fix false positives for adopted-extended-field with X- prefixed
+    fields. (Closes: #999768)
+    + Empty hints files seem to require a Test-Against field in desc.
+  * Update own source lintian-overrides for "pointed hints".
+    + Make them work with old and new lintian versions by using wildcards.
+  * Rename README.developers to have a proper file suffix (.pod).
+  * Switch syntax marker of README.developers.pod from "perl" to "pod".
+  * Documentation update: Replace directory "frontend/" with "bin/".
+  * Fix a bunch of "Use of uninitialized value $_ in concatenation"
+    warnings when running tests with "prove -l" directly.
+  * README.developers.pod: Explain the difference between check and test.
+  * lintian(1): Drop mentioning of never existing --no-overrides option.
+  * Replace unfitting Text::Glob with more flexible Regexp::Wildcards
+    (Closes: #1003353)
+    + Add unit test for Lintian::Util::match_glob. The current testsuite
+      does not seem to be able to cover such a case.
+  * Declare compliance with Debian Policy 4.6.1. (No changes needed.)
+  * Refresh data using private/refresh-data. Skip unreleased policy though
+    for now.
+  * Fix "Use of uninitialized value $step in concatenation" in
+    Lintian::Version which showed up as unrecognized tag (!) when running
+    the test suite on the git repo already tagged for a release.
+  * debian/gbp.conf: Declare so far used tag format so that gbp uses it.
+  * Add lintian override for very-long-line-length-in-source-file in
+    Lintian::Check::Cruft as well as test-leaves-python-version-untested.
+  * Use versioned Breaks instead of Conflicts against lzd, see #1001655.
+    Thanks Lintian for reporting ;-) and Paul Gevers for the sanity check!
+
+  [ Felix Lechner ]
+  * Refresh manual references.
+  * Use Text::Glob to match hint contexts with override patterns. Replaces
+    a trusted homegrown routine. (Closes: #1003272)
+  * Refresh list of available Debhelper commands.
+  * Refresh list of installable fonts.
+  * Generate section references for Lintian manual from repo; point to
+    website.
+  * Accept globbing patterns in profiles when enabling and disabling
+    checks or tags.
+  * Refresh data sources in parallel.
+  * Add the New Maintainer's Guide to the list of quotable authorities.
+  * Eliminate unpredictable output in the check siles/privacy-breach.
+  * Honor the environment variable NO_COLOR as specified in
+    https://no-color.org/.
+  * More attempts to eliminate unpredictable output in the check
+    files/privacy-breach.
+  * Drop the tag debian-tests-control-and-control-autodep8.
+  * Set authority references apart from other data sources.
+  * Provide rudimentary Emacs integration. (See: #968758)
+  * Associate Emacs modules with the 'editors' archive section.
+  * Recognize /usr/bin/raku as a known interpreter for scripts. (Closes:
+    #1002828)
+  * Do not depend on any particular Lzip implementation. (Closes:
+    #1001655)
+  * Exempt installables designated as documentation from warning about new
+    Python2 packages. (Closes: #995286)
+  * Update citations in two tags. (Closes: #1003131)
+  * Drop version requirement from
+    skip-systemd-native-flag-missing-pre-depends. (See: #1003271)
+  * Import new CSS style sheet from the website.
+  * Recognize dh-sequence-sphinxdoc as a valid prerequisite for
+    dh_sphinxdoc. (Closes: #999810)
+  * Tolerate multiarch acceptors in prerequisites for Debhelper commands
+    and addons. (Closes: #1000234)
+  * Issue yet more pointed hints.
+  * Recognize pybuild-plugin-pyproject as a valid prerequisite for the
+    python3 Debhelper plugin. (Closes: #1003668)
+  * Exempt bullseye backports from changelog-file-missing-explicit-entry.
+    (Closes: #941656)
+  * Mask long source lines in autotools-generated files. (Closes: #996740)
+  * Turn embedded-library into a classification tag. (Closes: #932634)
+  * Require the targets build-arch and build-indep in debian/rules.
+    (Closes: #657390)
+  * Do not insist on a particular name for unversioned links to a shared
+    library. (Closes: #963099)
+  * Exempt the names of Debian folks associated with a package from
+    spelling checks. (Closes: #989381)
+  * Require py3version invocation consistent with presence of
+    X-Python3-Version in d/control. (See: #1001677)
+  * Exempt CGI scripts from executable-in-usr-lib. (Closes: #1003941)
+  * CGI scripts can be ELF executables. (See: #1003941)
+  * Exempt Python's .dist-info and .egg-info folders everywhere from
+    documentation-outside-usr-share. (Closes: #1003913)
+  * Flag an outdated Debian copyright just once; use the most recent
+    year. (Closes: #1003817)
+  * Implement '--no-show-overrides'; honor it for overrides and masks
+    alike. (See: #1004240)
+  * Allow the command-line option '--no-info' to reverse 'info=yes' in the
+    configuration file. (Closes: #1004240)
+  * Elide manual references to ancient Lintian versions; use modern
+    examples. (Closes: #1004231)
+  * Deprecate --no-tag-display-limit for '--tag-display-limit 0'; update
+    documentation. (Closes: #1004239)
+  * Also provide a default output width for
+    lintian-annotate-hints. (Closes: #1004660)
+  * Mask examples in tests from
+    package-does-not-install-examples. (Closes: #1005184)
+  * Recognize Java 18 in unstable, and Java 19 as otherwise
+    available. (Closes: #1005762)
+  * Leave default Java bytecode version at 56. (See: #1005762)
+  * Adjust documentation reference to manual page for dh_make. (Closes:
+    #1006390)
+  * Warn about devhelp index files that use version 1. (Closes: #1006859)
+  * Store ELF information from readelf in an MLDBM database. (Closes:
+    #1003456)
+  * Issue pedantic hint for dot in 'chown user.group' instead of a
+    colon. (Closes: #1007140)
+  * Upgrade missing-systemd-timer-for-cron-script to warning; no longer
+    experimental. (Closes: #1007257)
+  * Read locale codes directly from /usr/share/locale/json/. Add
+    dependency on iso-codes for that.
+
+  [ Ryan Finnie ]
+  * Provide a constant citation for
+    systemd-service-file-uses-nobody-or-nogroup. (Closes: !385)
+
+  [ Louis-Philippe Véronneau ]
+  * Check that tests pulling in all Python versions also query which ones
+    are available. (Closes: !361)
+  * Add new Python tags for pyproject.toml build backends according to
+    PEP-517. (Closes: !384)
+  * Rename 'python3-flit' to 'flit', as there is no 'python3-flit'
+    package. (Closes: !386)
+
+  [ Daniel Kahn Gillmor ]
+  * Correct lintian-annotate-hints manpage.
+
+  [ Simon McVittie ]
+  * Silence a very widespread false positive for detached debug symbols.
+    (Closes: #1000977, !387)
+
+  [ Simon Quigley ]
+  * Add "kinetic" as a known Ubuntu distribution. (Closes: !392)
+
+  [ xiao sheng wen(肖盛文) ]
+  * Add riscv64 support (Closes: #1012090, !394)
+
+  [ Damyan Ivanov ]
+  * Update releases.json data for Debian policy releases (4.6.1 added;
+    closes: !393)
+
+  [ Paul Wise ]
+  * Add more obsolete domains for former source code hosting services.
+
+ -- Axel Beckert <abe@debian.org>  Mon, 20 Jun 2022 13:23:02 +0200
+
+lintian (2.114.0) unstable; urgency=medium
+
+  [ Felix Lechner ]
+  * Issue no-code-sections only for entire archives that contain no code
+    sections at all. (Closes: #1000469)
+  * Provide better file pointers for defective override files.
+    (Closes: #1000494)
+  * In the refresh script fetching font data, use the new Contents-all.gz
+    file served by the Debian archive.
+  * Refresh fonts data using new script and record all installables in
+    which font is shipped.
+  * Refresh Debhelper add-ons and commands and recognize click and
+    dh_click from click-dev.
+
+  [ Rafael Laboissière ]
+  * Stop checking for bash-centric terms after 'exec' in shell scripts.
+    (Closes: #999756)
+
+ -- Chris Lamb <lamby@debian.org>  Sat, 27 Nov 2021 17:20:56 +0000
+
+lintian (2.113.0) unstable; urgency=medium
+
+  * Summary of tag changes:
+    + Added:
+      - anticipated-repack-count
+      - dfsg-version-with-tilde
+      - dot-before-repack-count
+      - elf-error
+      - elf-warning
+      - no-code-sections
+      - static-link-time-optimization
+    + Removed:
+      - apparently-corrupted-elf-binary
+
+  [ Felix Lechner ]
+  * Bump the maximum plausible bug number to 1,500,000. (Closes: #1000148)
+  * Flag static archives without code sections, as can happen with LTO
+    objects. (Closes: #977596)
+  * Flag use of link-time-optimization (LTO) in static archives.
+    (Closes: #963057)
+  * Exempt Coq's cmxs files from the shared-library-lacks-prerequisites
+    tag. (Closes: #999602)
+  * Accommodate dune's file names for the bytecode in OCaml interfaces.
+    (Closes: #999601)
+  * Drop 'type' from the list of bash-centric expressions.
+    (Closes: #999878)
+  * Fix CI failure on armhf due to a parsing failure of readelf output.
+  * Adjust refresh script fetching debhelper data for the new
+    Contents-all.gz served by archive.
+  * Refresh debhelper data.
+
+  [ Kentaro Hayashi ]
+  * Add the dfsg-version-with-tilde tag, as opposed to a plus.
+  * Add a new tag about a possibly unnecessary repack count for upstream
+    sources.
+  * Add a tag about source versions with a dot before the repack count.
+
+ -- Chris Lamb <lamby@debian.org>  Sat, 20 Nov 2021 16:43:03 +0000
+
 lintian (2.112.0) unstable; urgency=medium
 
   * Summary of tag changes:
@@ -24193,7 +25255,7 @@ lintian (1.11.12) unstable; urgency=low
   * removed references to libtool-workarounds.txt (it never died ....),
     Closes: #78420
   * my reformat of the code in checks/menu-format changed the regex from
-    m/^#/ to m/^	#/, I changed it back (kind of).  The test is now
+    m/^#/ to m/^        #/, I changed it back (kind of).  The test is now
     m/^\s*\#/ just in case a space snuck in.  Also modified the code so it
     does a if (m//) { next;} rather than if (! m//) { ........ }.
     Closes: #78532
@@ -24434,8 +25496,8 @@ lintian (1.5) unstable; urgency=low
      + Changed file error message to indicate it's file's
        fault(closes: #37259)
      + Changed perl depends to perl | perl5 to cover both
-	   Also added perl-5.004 and perl-5.005 since they are valid perls
-	   (closes: #41041, closes: #39835)
+           Also added perl-5.004 and perl-5.005 since they are valid perls
+           (closes: #41041, closes: #39835)
      + Remove a undefine causing spurious unknown-tag error (close: #40699)
      + Ancient-ized standards-version 2.4.0 and 2.4.1
      + Added policy 2.5.1 to the accepted number for standards-version
@@ -24460,7 +25522,7 @@ lintian (1.4-1) unstable; urgency=low
        files/dirs have non-standard permissions.
      + override requested by adam kleine for gtk-engines-gtkstep.  Contains
        libraries not meant to be linked.
-	 + override requested by Manoj Srivastava for latex2html.  Fixes
+         + override requested by Manoj Srivastava for latex2html.  Fixes
        bug#38098.
      + hugs added to the list of interpreters.  Fixes bug#37668 reported by
        Antti-Juhani Kaijanaho.
@@ -24491,16 +25553,16 @@ lintian (1.3-1) unstable; urgency=low
 lintian (1.2-1) unstable; urgency=low
 
   * Darren's changes:
-  	+ added the -1 to denote purely packaging changes
-  	+ added fvwmother to menu needs= check (fixes bug#35057)
+        + added the -1 to denote purely packaging changes
+        + added fvwmother to menu needs= check (fixes bug#35057)
   * Richard's changes:
     + Added new tag package-installs-packlist.
-		This closes wishlist bug#33827, reported by Joey Hess.
+                This closes wishlist bug#33827, reported by Joey Hess.
     + Mark all versions of libgtk1.1 as obsolete for
-		depends-on-obsolete-package tag.
+                depends-on-obsolete-package tag.
     + For tag arch-indep-package-contains-binary-or-object,
-		tighten up regexp that detects "ELF".  This fixes bug#35237,
-		reported by Mark Brown.
+                tighten up regexp that detects "ELF".  This fixes bug#35237,
+                reported by Mark Brown.
 
  -- Darren Benham <gecko@debian.org>  Mon, 29 Mar 1999 16:31:05 -0800
 
@@ -25644,7 +26706,7 @@ lintian (0.3.2) unstable; urgency=low
       - executables may only be in /usr/doc/<something>/examples
       - files should be owned by root.root (thanks to Joey)
       - files should not be directly placed into /usr/doc/
-  	(fixes:bug#19485)
+        (fixes:bug#19485)
     - no files may be installed into /tmp and /var/tmp
     - renamed file-directly-in-usr-share to
       file-directly-in-usr-share-not-in-a-sub-directory
@@ -25726,7 +26788,7 @@ lintian (0.3.1) unstable; urgency=low
 
   * Fixed `files' check WRT files in /usr/lib/sgml and
     /etc/emacs/site-start.d:
-      -	ignore directories and symbolic links when checking for correct
+      - ignore directories and symbolic links when checking for correct
         file permissions
       - display permissions in octal format
     (fixes:bug#18866,#19026)

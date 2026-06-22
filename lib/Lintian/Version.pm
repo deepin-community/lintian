@@ -1,8 +1,8 @@
 #
-# Copyright © 1998 Christian Schwarz and Richard Braakman
-# Copyright © 2013 Niels Thykier
-# Copyright © 2017 Chris Lamb <lamby@debian.org>
-# Copyright © 2020 Felix Lechner
+# Copyright (C) 1998 Christian Schwarz and Richard Braakman
+# Copyright (C) 2013 Niels Thykier
+# Copyright (C) 2017 Chris Lamb <lamby@debian.org>
+# Copyright (C) 2020 Felix Lechner
 #
 # This program is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -16,7 +16,7 @@
 #
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, you can find it on the World Wide
-# Web at http://www.gnu.org/copyleft/gpl.html, or write to the Free
+# Web at https://www.gnu.org/copyleft/gpl.html, or write to the Free
 # Software Foundation, Inc., 51 Franklin St, Fifth Floor, Boston,
 # MA 02110-1301, USA.
 
@@ -26,9 +26,11 @@ use v5.20;
 use warnings;
 use utf8;
 
-our @EXPORT_OK = (qw(
+our @EXPORT_OK = (
+    qw(
       guess_version
-));
+    )
+);
 
 use Exporter qw(import);
 
@@ -81,12 +83,20 @@ sub version_from_git {
     return $EMPTY
       unless -d $git_path;
 
-    my $describe
-      = decode_utf8(safe_qx('git', "--git-dir=$git_path", 'describe'));
+    # Example outputs:
+    # 2.115.3-49-g086a9a113
+    # 2.115.3-49-g086a9a113-dirty
+    my $describe = decode_utf8(
+        safe_qx('git', "--git-dir=$git_path", 'describe', '--dirty'));
     chomp $describe;
 
-    my ($guess, $step, $commit) = split(/-/, $describe);
-    $guess =~ s/ [.] 0 $/.$step/sx;
+    # Modify it to make it a valid native version number and make it
+    # look more debianish like these:
+    # 2.115.3+49commits+git086a9a113
+    # 2.115.3+49commits+git086a9a113+dirty
+    my $guess = $describe;
+    $guess =~ s/ - ( \d+ ) -g /+${1}commits+git/sx;
+    $guess =~ s/ - /+/sxg;
 
     return ($guess // $EMPTY);
 }

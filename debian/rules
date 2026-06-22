@@ -4,18 +4,17 @@ PERL ?= /usr/bin/perl
 
 VER := $(shell head -1 debian/changelog | sed -e 's/^.*(//' -e 's/).*$$//')
 tmp := $(CURDIR)/debian/lintian
-profiles := profiles/debian/main.profile \
-	    profiles/debian/ftp-master-auto-reject.profile
 pod2man := pod2man --center "Debian Package Checker" --release "Lintian v$(VER)"
 pod2mansources := $(wildcard man/*.pod)
 docsources := doc/lintian.rst README.md $(pod2mansources)
 perlprovides := data/fields/perl-provides
-autoreject_data := $(wildcard private/build-time-data/*)
 
 ifneq (,$(filter parallel=%,$(DEB_BUILD_OPTIONS)))
 	jobs = $(patsubst parallel=%,%,$(filter parallel=%,$(DEB_BUILD_OPTIONS)))
 	PAR_ARGS=-j $(jobs)
 endif
+
+# export DH_VERBOSE=1
 
 %:
 	dh $@
@@ -24,22 +23,28 @@ override_dh_auto_build: generate-docs-stamp
 # check that the static data about perl core modules is up to date
 	$(PERL) -ne '/PERL_VERSION=(.+)/ and $$] > $$1 and warn q{*}x60 . qq{\n$(perlprovides) needs an update, please run\n  debian/rules refresh-perl-provides\n} . q{*}x60 . qq{\n}' $(perlprovides)
 
-override_dh_clean:
-	rm -rf $(CURDIR)/debian/test-out
-	rm -rf doc/api.html doc/lintian.html
-	rm -rf man/man1/ man/man3/ l10n/
-	dh_clean
 
-override_dh_install:
-	dh_install
+override_dh_auto_test:
+ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
+	private/runtests
+endif
+
+execute_after_dh_install:
 	echo "Setting LINTIAN_VERSION to $(VER)"
 	$(PERL) -p -i -e 's/my \$$LINTIAN_VERSION;/my \$$LINTIAN_VERSION = q{$(VER)};/;' \
 	    $(tmp)/usr/share/lintian/bin/*
 
-profiles: $(profiles);
+execute_after_dh_installdocs:
+ifeq (,$(filter nodoc,$(DEB_BUILD_OPTIONS)))
+	bin/lintian-explain-tags --format=json > lintian-tags.json
+	lintian-ssg --output-dir=lintian-ssg --tags-file=lintian-tags.json \
+	    --lintian-version=$(VER) --base-url=https://lintian.debian.org \
+	    --manual-file=doc/lintian.html --stats
+	mv lintian-ssg debian/lintian-doc/usr/share/doc/lintian-doc/html
+endif
 
-$(profiles): $(autoreject_data) private/generate-profiles
-	private/generate-profiles
+override_dh_compress:
+	dh_compress -Xfavicon.ico
 
 api-doc:
 	private/generate-html-docs doc/api.html
@@ -50,7 +55,7 @@ generate-docs: generate-docs-stamp
 generate-docs-stamp: $(docsources)
 	dh_testdir
 # A UTF-8 locale seemed appropriate; manual uses &sect; character
-	cd doc && LC_ALL=en_US.UTF-8 rst2html lintian.rst > lintian.html
+	cd doc && LC_ALL=C.UTF-8 rst2html lintian.rst > lintian.html
 	mkdir -p man/man1/ man/man3/
 	$(pod2man) --name lintian --section=1 man/lintian.pod > man/man1/lintian.1
 	set -e ; for POD in $(pod2mansources) ; do \

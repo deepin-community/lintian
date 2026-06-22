@@ -1,8 +1,8 @@
 # debian/control/field/build-profiles -- lintian check script -*- perl -*-
 #
-# Copyright © 2004 Marc Brockschmidt
-# Copyright © 2020 Chris Lamb <lamby@debian.org>
-# Copyright © 2020-2021 Felix Lechner
+# Copyright (C) 2004 Marc Brockschmidt
+# Copyright (C) 2020 Chris Lamb <lamby@debian.org>
+# Copyright (C) 2020-2021 Felix Lechner
 #
 # This program is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -16,7 +16,7 @@
 #
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, you can find it on the World Wide
-# Web at http://www.gnu.org/copyleft/gpl.html, or write to the Free
+# Web at https://www.gnu.org/copyleft/gpl.html, or write to the Free
 # Software Foundation, Inc., 51 Franklin St, Fifth Floor, Boston,
 # MA 02110-1301, USA.
 
@@ -26,8 +26,6 @@ use v5.20;
 use warnings;
 use utf8;
 
-use Const::Fast;
-
 use Lintian::Relation;
 
 use Moo;
@@ -35,16 +33,12 @@ use namespace::clean;
 
 with 'Lintian::Check';
 
-const my $LEFT_SQUARE_BRACKET => q{[};
-const my $RIGHT_SQUARE_BRACKET => q{]};
-
 sub source {
     my ($self) = @_;
 
     my $control = $self->processable->debian_control;
 
-    my $KNOWN_BUILD_PROFILES
-      = $self->profile->load_data('fields/build-profiles');
+    my $KNOWN_BUILD_PROFILES= $self->data->load('fields/build-profiles');
 
     for my $installable ($control->installables) {
         my $installable_fields = $control->installable_fields($installable);
@@ -54,6 +48,10 @@ sub source {
         my $raw = $installable_fields->value($field);
         next
           unless $raw;
+
+        my $control_item= $self->processable->debian_control->item;
+        my $position = $installable_fields->position($field);
+        my $pointer = $control_item->pointer($position);
 
         if (
             $raw!~ m{^\s*              # skip leading whitespace
@@ -77,15 +75,9 @@ sub source {
                      \s*$              # trailing spaces at the end
               }x
         ) {
-            $self->hint(
+            $self->pointed_hint(
                 'invalid-restriction-formula-in-build-profiles-field',
-                $raw,
-                "(in section for $installable)",
-                $LEFT_SQUARE_BRACKET
-                  . 'debian/control:'
-                  . $installable_fields->position($field)
-                  . $RIGHT_SQUARE_BRACKET
-            );
+                $pointer, $raw,"(in section for $installable)");
 
         } else {
             # parse the field and check the profile names
@@ -96,15 +88,9 @@ sub source {
 
                     $profile =~ s/^!//;
 
-                    $self->hint(
+                    $self->pointed_hint(
                         'invalid-profile-name-in-build-profiles-field',
-                        $profile,
-                        "(in section for $installable)",
-                        $LEFT_SQUARE_BRACKET
-                          . 'debian/control:'
-                          . $installable_fields->position($field)
-                          . $RIGHT_SQUARE_BRACKET
-                      )
+                        $pointer, $profile,"(in section for $installable)")
                       unless $KNOWN_BUILD_PROFILES->recognizes($profile)
                       || $profile =~ /^pkg\.[a-z0-9][a-z0-9+.-]+\../;
                 }

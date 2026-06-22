@@ -1,9 +1,9 @@
 # libraries/shared/soname -- lintian check script -*- perl -*-
 
-# Copyright © 1998 Christian Schwarz and Richard Braakman
-# Copyright © 2012 Kees Cook
-# Copyright © 2017-2020 Chris Lamb <lamby@debian.org>
-# Copyright © 2021 Felix Lechner
+# Copyright (C) 1998 Christian Schwarz and Richard Braakman
+# Copyright (C) 2012 Kees Cook
+# Copyright (C) 2017-2020 Chris Lamb <lamby@debian.org>
+# Copyright (C) 2021 Felix Lechner
 #
 # This program is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -17,7 +17,7 @@
 #
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, you can find it on the World Wide
-# Web at http://www.gnu.org/copyleft/gpl.html, or write to the Free
+# Web at https://www.gnu.org/copyleft/gpl.html, or write to the Free
 # Software Foundation, Inc., 51 Franklin St, Fifth Floor, Boston,
 # MA 02110-1301, USA.
 
@@ -44,8 +44,9 @@ has DEB_HOST_MULTIARCH => (
     default => sub {
         my ($self) = @_;
 
-        return $self->profile->architectures->deb_host_multiarch;
-    });
+        return $self->data->architectures->deb_host_multiarch;
+    }
+);
 
 sub installable {
     my ($self) = @_;
@@ -82,11 +83,12 @@ sub installable {
 
     # try to strip transition strings
     my $shortened_name = $self->processable->name;
-    $shortened_name =~ s/c102\b//;
-    $shortened_name =~ s/c2a?\b//;
-    $shortened_name =~ s/\dg$//;
-    $shortened_name =~ s/gf$//;
-    $shortened_name =~ s/v[5-6]$//; # GCC-5 / libstdc++6 C11 ABI breakage
+    $shortened_name =~ s/(\d)c102$/$1/;
+    $shortened_name =~ s/(\d)c2a?$/$1/;
+    $shortened_name =~ s/(\d)g$/$1/;
+    $shortened_name =~ s/(\d)gf$/$1/;
+    $shortened_name =~ s/(\d)v[56]$/$1/; # GCC-5 / libstdc++6 C11 ABI breakage
+    $shortened_name =~ s/(\d)t64$/$1/;   # 64 bit time_t
     $shortened_name =~ s/-udeb$//;
     $shortened_name =~ s/^lib64/lib/;
 
@@ -100,7 +102,7 @@ sub installable {
         my $lowercase = lc $soname;
 
         $match_found = any { $lowercase eq $_ }
-        ($self->processable->name, $shortened_name);
+          ($self->processable->name, $shortened_name);
 
         last
           if $match_found;

@@ -1,8 +1,8 @@
 # archive/liberty/mismatch -- lintian check script -*- perl -*-
 #
-# Copyright © 2004 Marc Brockschmidt
-# Copyright © 2020 Chris Lamb <lamby@debian.org>
-# Copyright © 2020-2021 Felix Lechner
+# Copyright (C) 2004 Marc Brockschmidt
+# Copyright (C) 2020 Chris Lamb <lamby@debian.org>
+# Copyright (C) 2020-2021 Felix Lechner
 #
 # This program is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -16,7 +16,7 @@
 #
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, you can find it on the World Wide
-# Web at http://www.gnu.org/copyleft/gpl.html, or write to the Free
+# Web at https://www.gnu.org/copyleft/gpl.html, or write to the Free
 # Software Foundation, Inc., 51 Franklin St, Fifth Floor, Boston,
 # MA 02110-1301, USA.
 
@@ -33,9 +33,6 @@ use Moo;
 use namespace::clean;
 
 with 'Lintian::Check';
-
-const my $LEFT_SQUARE_BRACKET => q{[};
-const my $RIGHT_SQUARE_BRACKET => q{]};
 
 const my $ARROW => q{->};
 
@@ -91,15 +88,18 @@ sub source {
         next
           if $source_liberty eq 'main' && $installable_liberty eq 'contrib';
 
-        $self->hint(
-            'archive-liberty-mismatch',
-            "$installable_liberty vs $source_liberty",
+        # and non-free-firmware built from non-free
+        next
+          if $source_liberty eq 'non-free'
+          && $installable_liberty eq 'non-free-firmware';
+        my $control_item= $self->processable->debian_control->item;
+        my $position = $installable_fields->position('Section');
+        my $pointer = $control_item->pointer($position);
+
+        $self->pointed_hint('archive-liberty-mismatch', $pointer,
             "(in section for $installable)",
-            $LEFT_SQUARE_BRACKET
-              . 'debian/control:'
-              . $installable_fields->position('Section')
-              . $RIGHT_SQUARE_BRACKET
-        )if $source_liberty ne $installable_liberty;
+            $installable_liberty, 'vs', $source_liberty)
+          if $source_liberty ne $installable_liberty;
     }
 
     # in ascending order of liberty
@@ -109,17 +109,13 @@ sub source {
         last
           if $inferior_liberty eq $source_liberty;
 
-        $self->hint(
-            'archive-liberty-mismatch',
-            $source_liberty,
-            $ARROW,
-            $inferior_liberty,
+        my $control_item= $self->processable->debian_control->item;
+        my $position = $source_fields->position('Section');
+        my $pointer = $control_item->pointer($position);
+
+        $self->pointed_hint('archive-liberty-mismatch', $pointer,
             '(in source paragraph)',
-            $LEFT_SQUARE_BRACKET
-              . 'debian/control:'
-              . $source_fields->position('Section')
-              . $RIGHT_SQUARE_BRACKET
-          )
+            $source_liberty,$ARROW, $inferior_liberty)
           if (
             all { $liberty_by_installable{$_} eq $inferior_liberty }
             keys %liberty_by_installable
