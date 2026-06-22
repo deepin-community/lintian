@@ -1,8 +1,8 @@
 # debian/control/prerequisite/development -- lintian check script -*- perl -*-
 #
-# Copyright © 2004 Marc Brockschmidt
-# Copyright © 2020 Chris Lamb <lamby@debian.org>
-# Copyright © 2020-2021 Felix Lechner
+# Copyright (C) 2004 Marc Brockschmidt
+# Copyright (C) 2020 Chris Lamb <lamby@debian.org>
+# Copyright (C) 2020-2021 Felix Lechner
 #
 # This program is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -16,7 +16,7 @@
 #
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, you can find it on the World Wide
-# Web at http://www.gnu.org/copyleft/gpl.html, or write to the Free
+# Web at https://www.gnu.org/copyleft/gpl.html, or write to the Free
 # Software Foundation, Inc., 51 Franklin St, Fifth Floor, Boston,
 # MA 02110-1301, USA.
 
@@ -35,8 +35,6 @@ use namespace::clean;
 with 'Lintian::Check';
 
 const my $EMPTY => q{};
-const my $LEFT_SQUARE_BRACKET => q{[};
-const my $RIGHT_SQUARE_BRACKET => q{]};
 
 sub source {
     my ($self) = @_;
@@ -54,19 +52,23 @@ sub source {
         next
           unless $installable_fields->declares($field);
 
+        my $control_item= $self->processable->debian_control->item;
+        my $position = $installable_fields->position($field);
+        my $pointer = $control_item->pointer($position);
+
         my @depends
           = $installable_fields->trimmed_list($field, qr{ \s* , \s* }x);
 
-        for my $other ($control->installables) {
+        for my $other_name ($control->installables) {
 
             next
-              if $other =~ /-(?:dev|docs?|common)$/;
+              if $other_name =~ /-(?:dev|docs?|common)$/;
 
             next
-              unless $other =~ /^lib[\w.+-]+\d/;
+              unless $other_name =~ /^lib[\w.+-]+\d/;
 
             my @relevant
-              = grep { m{ (?: ^ | [\s|] ) \Q$other\E (?: [\s|(] | \z ) }x }
+              = grep {m{ (?: ^ | [\s|] ) \Q$other_name\E (?: [\s|(] | \z ) }x}
               @depends;
 
             # If there are any alternatives here, something special is
@@ -103,7 +105,7 @@ sub source {
                     # arch:all as well.  The version-substvars check
                     # handles that for us.
                     next
-                      if $control->installable_fields($other)
+                      if $control->installable_fields($other_name)
                       ->value('Architecture') eq 'all'
                       && $versions[0]
                       =~ m{^ \s* = \s* \$[{]source:Version[}] }x;
@@ -124,16 +126,10 @@ sub source {
                 }
             }
 
-            $self->hint(
-                'weak-library-dev-dependency',
-                $field,
-                $context,
-                "(in section for $installable)",
-                $LEFT_SQUARE_BRACKET
-                  . 'debian/control:'
-                  . $installable_fields->position($field)
-                  . $RIGHT_SQUARE_BRACKET
-            ) if length $context;
+            $self->pointed_hint('weak-library-dev-dependency',
+                $pointer, "(in section for $installable)",
+                $field, $context)
+              if length $context;
         }
     }
 

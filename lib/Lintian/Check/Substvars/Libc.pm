@@ -1,8 +1,8 @@
 # substvars/libc -- lintian check script -*- perl -*-
 #
-# Copyright © 2004 Marc Brockschmidt
-# Copyright © 2020 Chris Lamb <lamby@debian.org>
-# Copyright © 2020-2021 Felix Lechner
+# Copyright (C) 2004 Marc Brockschmidt
+# Copyright (C) 2020 Chris Lamb <lamby@debian.org>
+# Copyright (C) 2020-2021 Felix Lechner
 #
 # This program is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -16,7 +16,7 @@
 #
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, you can find it on the World Wide
-# Web at http://www.gnu.org/copyleft/gpl.html, or write to the Free
+# Web at https://www.gnu.org/copyleft/gpl.html, or write to the Free
 # Software Foundation, Inc., 51 Franklin St, Fifth Floor, Boston,
 # MA 02110-1301, USA.
 
@@ -35,12 +35,10 @@ use namespace::clean;
 
 with 'Lintian::Check';
 
-const my $LEFT_SQUARE_BRACKET => q{[};
-const my $RIGHT_SQUARE_BRACKET => q{]};
-
 # The list of libc packages, used for checking for a hard-coded dependency
 # rather than using ${shlibs:Depends}.
-my @LIBCS = qw(libc6 libc6.1 libc0.1 libc0.3);
+const my @LIBCS => qw(libc6:any libc6.1:any libc0.1:any libc0.3:any);
+
 my $LIBC_RELATION = Lintian::Relation->new->load(join(' | ', @LIBCS));
 
 sub source {
@@ -62,15 +60,14 @@ sub source {
             my $relation
               = $self->processable->binary_relation($installable,$field);
 
-            $self->hint(
+            my $control_item= $self->processable->debian_control->item;
+            my $position = $installable_fields->position($field);
+            my $pointer = $control_item->pointer($position);
+
+            $self->pointed_hint(
                 'package-depends-on-hardcoded-libc',
-                $field,
-                $relation->to_string,
-                "(in section for $installable)",
-                $LEFT_SQUARE_BRACKET
-                  . 'debian/control:'
-                  . $installable_fields->position($field)
-                  . $RIGHT_SQUARE_BRACKET
+                $pointer,"(in section for $installable)",
+                $field, $relation->to_string
               )
               if $relation->satisfies($LIBC_RELATION)
               && $self->processable->name !~ /^e?glibc$/;

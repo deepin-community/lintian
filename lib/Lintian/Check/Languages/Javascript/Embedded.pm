@@ -1,7 +1,7 @@
 # languages/javascript/embedded -- lintian check script -*- perl -*-
 
-# Copyright © 1998 Christian Schwarz and Richard Braakman
-# Copyright © 2020 Felix Lechner
+# Copyright (C) 1998 Christian Schwarz and Richard Braakman
+# Copyright (C) 2020 Felix Lechner
 #
 # This program is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -15,7 +15,7 @@
 #
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, you can find it on the World Wide
-# Web at http://www.gnu.org/copyleft/gpl.html, or write to the Free
+# Web at https://www.gnu.org/copyleft/gpl.html, or write to the Free
 # Software Foundation, Inc., 51 Franklin St, Fifth Floor, Boston,
 # MA 02110-1301, USA.
 
@@ -30,14 +30,14 @@ use namespace::clean;
 
 with 'Lintian::Check';
 
-my %JS_MAGIC = ('libjs-bootstrap' => 'var (Carousel|Typeahead)',);
+my %JS_MAGIC
+  = ('libjs-bootstrap' => qr{ var [ ] (?: Carousel | Typeahead ) }x,);
 
 my $JS_EXT
   = qr{(?:(?i)[-._]?(?:compiled|lite|min|pack(?:ed)?|prod|umd|yc)?\.(js|css)(?:\.gz)?)$};
 my %JS_FILES = (
     'ckeditor' => qr{(?i)/ckeditor} . $JS_EXT,
     'fckeditor' => qr{(?i)/fckeditor} . $JS_EXT,
-    'libjs-async' => qr{(?i)/async} . $JS_EXT,
     'libjs-bootstrap' => qr{(?i)/bootstrap(?:-[\d\.]+)?} . $JS_EXT,
     'libjs-chai'      => qr{(?i)/chai} . $JS_EXT,
     'libjs-cropper'   => qr{(?i)/cropper(?:\.uncompressed)?} . $JS_EXT,
@@ -94,21 +94,30 @@ qr{(?i)/mootools(?:(?:\.v|-)[\d\.]+)?(?:-(?:(?:core(?:-server)?)|more)(?:-(?:yc|
       qr{(?i)/_static/(?:doctools|language_data|searchtools)} . $JS_EXT,
     'tinymce'                      => qr{(?i)/tiny_mce(?:_(?:popup|src))?}
       . $JS_EXT,
+    'libjs-lodash'                 => qr{(?i)lodash} . $JS_EXT,
+    'node-async'                   => qr{(?i)/async} . $JS_EXT,
+    'node-pako'                    =>
+      qr{(?i)pako(?:_(:?de|in)flate(?:.es\d+)?)(?:-[\d\.]+)?}. $JS_EXT,
+    'node-jszip-utils'             => qr{(?i)jszip-utils(?:-ie)?(?:-[\d\.]+)?}
+      . $JS_EXT,
+    'node-jszip'             => qr{(?i)jszip(?:-ie)?(?:-[\d\.]+)?} . $JS_EXT,
+    'libjs-codemirror'       => qr{(?i)codemirror} . $JS_EXT,
+    'libjs-punycode'         => qr{(?i)punycode(?:\.es\d+)?} . $JS_EXT,
 # not yet available in unstable
 # 'xinha'                      => qr{(?i)/(htmlarea|Xinha(Loader|Core))} . $JS_EXT,
 );
 
 sub visit_installed_files {
-    my ($self, $file) = @_;
+    my ($self, $item) = @_;
 
     return
-      unless $file->is_file;
+      unless $item->is_file;
 
     # ignore embedded jQuery libraries for Doxygen (#736360)
     my $doxygen = $self->processable->installed->resolve_path(
-        $file->dirname . 'doxygen.css');
+        $item->dirname . 'doxygen.css');
     return
-      if $file->basename eq 'jquery.js'
+      if $item->basename eq 'jquery.js'
       && defined $doxygen;
 
     # embedded javascript
@@ -118,13 +127,13 @@ sub visit_installed_files {
           if $self->processable->name =~ /^$provider$/;
 
         next
-          unless $file->name =~ /$JS_FILES{$provider}/;
+          unless $item->name =~ /$JS_FILES{$provider}/;
 
         next
           if length $JS_MAGIC{$provider}
-          && !length $file->bytes_match($JS_MAGIC{$provider});
+          && !length $item->bytes_match($JS_MAGIC{$provider});
 
-        $self->hint('embedded-javascript-library', $file->name,
+        $self->pointed_hint('embedded-javascript-library', $item->pointer,
             'please use', $provider);
     }
 

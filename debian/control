@@ -3,17 +3,70 @@ Section: devel
 Priority: optional
 Maintainer: Debian Lintian Maintainers <lintian-maint@debian.org>
 Uploaders:
- Chris Lamb <lamby@debian.org>,
+ Axel Beckert <abe@debian.org>,
+ Bastien Roucariès <rouca@debian.org>,
+ Louis-Philippe Véronneau <pollo@debian.org>,
+ Maytham Alsudany <maytham@debian.org>
 Build-Depends:
+ appstream <!nocheck>,
+ aspell <!nocheck>,
+ aspell-en <!nocheck>,
+ cdbs <!nocheck>,
+ debhelper (>= 13.11.8~) <!nocheck>,
  debhelper-compat (= 13),
+ default-jdk-headless | default-jdk <!nocheck>,
+ dh-elpa | bash (<< 4.4) <!nocheck>,
+ dh-python <!nocheck>,
+ dh-r <!nocheck>,
+ dh-runit <!nocheck>,
  dpkg (>= 1.17.14),
+ fakeroot <!nocheck>,
+ gcc-mingw-w64-i686 <!nocheck>,
+ gcc-mingw-w64-x86-64 <!nocheck>,
+ gpg-agent <!nocheck>,
+ javahelper <!nocheck>,
+ libarray-utils-perl <!nocheck>,
  libconst-fast-perl,
  libfile-basedir-perl,
+ libio-prompt-tiny-perl <!nocheck>,
  libipc-run3-perl,
+ liblist-someutils-perl <!nocheck>,
+ libmce-perl <!nocheck>,
  libpath-tiny-perl,
+ libperl-critic-community-perl <!nocheck>,
+ libperl-critic-pulp-perl <!nocheck>,
+ libpod-coverage-trustpod-perl <!nocheck>,
+ libtest-minimumversion-perl <!nocheck>,
+ libtest-perl-critic-perl <!nocheck>,
+ libtest-pod-coverage-perl <!nocheck>,
+ libtest-pod-perl <!nocheck>,
+ libtest-spelling-perl <!nocheck>,
+ libtest-strict-perl <!nocheck>,
+ libtest-synopsis-perl <!nocheck>,
+ libtext-csv-perl <!nocheck>,
+ libtext-csv-xs-perl <!nocheck>,
+ libtext-diff-perl <!nocheck>,
+ libtext-template-perl <!nocheck>,
  libunicode-utf8-perl,
+ libversion-perl <!nocheck>,
+ lintian <!nocheck> <!nodoc>,
+ lintian-ssg <!nodoc>,
+ mingw-w64-tools <!nocheck>,
+ pkg-php-tools <!nocheck>,
+ python-dev-is-python3 <!nocheck>,
+ python3 <!nocheck>,
+ python3-all-dev <!nocheck>,
+ python3-dev <!nocheck>,
  python3-docutils,
-Standards-Version: 4.6.0.1
+ python3-numpy <!nocheck>,
+ python3-setuptools <!nocheck>,
+ quilt <!nocheck>,
+ tidy <!nocheck>,
+ uglifyjs <!nocheck>,
+ wamerican <!nocheck>,
+ wbritish <!nocheck>,
+ zip <!nocheck>
+Standards-Version: 4.7.2
 Rules-Requires-Root: no
 Vcs-Git: https://salsa.debian.org/lintian/lintian.git
 Vcs-Browser: https://salsa.debian.org/lintian/lintian
@@ -22,6 +75,7 @@ Homepage: https://lintian.debian.org/
 Package: lintian
 Architecture: all
 Depends:
+ appstream,
  binutils,
  bzip2,
  diffstat,
@@ -31,10 +85,12 @@ Depends:
  gettext,
  gpg,
  intltool-debian,
+ iso-codes,
  libapt-pkg-perl,
  libarchive-zip-perl,
+ libberkeleydb-perl,
  libcapture-tiny-perl,
-# makes Moo faster, https://metacpan.org/pod/Moo#MOO-AND-CLASS::XSACCESSOR
+# Bug#1001173 solved in 2.005004-3; leave for backports for now
  libclass-xsaccessor-perl,
  libclone-perl,
  libconfig-tiny-perl,
@@ -52,13 +108,14 @@ Depends:
  libfile-find-rule-perl,
  libfont-ttf-perl,
  libhtml-html5-entities-perl,
+ libhtml-tokeparser-simple-perl,
  libio-interactive-perl,
- libio-prompt-tiny-perl,
  libipc-run3-perl,
  libjson-maybexs-perl,
  liblist-compare-perl,
  liblist-someutils-perl,
  liblist-utilsby-perl,
+ libmldbm-perl,
  libmoo-perl,
  libmoox-aliases-perl,
  libnamespace-clean-perl,
@@ -66,25 +123,27 @@ Depends:
  libperlio-gzip-perl,
  libperlio-utf8-strict-perl,
  libproc-processtable-perl,
+ libregexp-wildcards-perl,
  libsereal-decoder-perl,
  libsereal-encoder-perl,
  libsort-versions-perl,
  libsyntax-keyword-try-perl,
  libterm-readkey-perl,
- libtext-glob-perl,
  libtext-levenshteinxs-perl,
  libtext-markdown-discount-perl,
  libtext-xslate-perl,
  libtime-duration-perl,
  libtime-moment-perl,
  libtimedate-perl,
- libtry-tiny-perl,
- libtype-tiny-perl,
  libunicode-utf8-perl,
  liburi-perl,
+ libversion-perl,
+ libwww-mechanize-perl,
+# Bug#1001164 solved in 3.16-4; leave for backports for now
+ libwww-perl,
  libxml-libxml-perl,
  libyaml-libyaml-perl,
- lzip | clzip,
+ plzip | lzip-decompressor,
  lzop,
  man-db,
  patchutils,
@@ -101,6 +160,8 @@ Breaks:
  funny-manpages (<< 1.3-5.1),
  libconfig-model-dpkg-perl (<< 2.151),
  lintian-brush (<< 0.88),
+# for bullseye, https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=1001655#35
+ lzd (<< 1.2-3~),
  pkg-js-tools (<< 0.9.4),
  pkg-perl-tools (<< 0.53),
 Replaces:
@@ -114,5 +175,15 @@ Description: Debian package checker
  This package is useful for all people who want to check Debian packages for
  compliance with Debian policy. Every Debian maintainer should check packages
  with this tool before uploading them to the archive.
+
+Package: lintian-doc
+Architecture: all
+Section: doc
+Depends: ${misc:Depends}
+Description: Debian package checker -- HTML documentation
+ Lintian dissects Debian packages and reports bugs and policy violations. It
+ contains automated checks for many aspects of Debian policy as well as some
+ checks for common errors.
  .
- This version of Lintian is calibrated for Debian Policy version 4.6.0.1.
+ This package provides Lintian tags' explanations in HTML format, generated
+ with lintian-ssg, suitable to be browsed locally or published online.

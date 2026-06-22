@@ -12,6 +12,7 @@ plan skip_all => 'Not needed for coverage of Lintian'
 plan skip_all => 'Need newer version of aspell-en (>= 7.1)'
   if not check_aspell();
 
+BEGIN { $ENV{'LINTIAN_BASE'} //= q{.}; }
 use lib "$ENV{'LINTIAN_BASE'}/lib";
 
 use Test::Lintian;
@@ -82,6 +83,8 @@ Lichtenheld
 Niels Thykier
 Bastien ROUCARIES
 Felix Lechner
+Schwarz
+Axel Beckert
 
 lintian Lintian Lintian's # ' # hi emacs
 dpkg
@@ -123,9 +126,9 @@ multiarch relationA relationB Multi natively unordered arg CVE autodie
 hashrefs namespace subdir SIGPIPE SIG blocknumber blocksub readwindow
 REMOVESLASH STAMPFILE TAGNAME TCODE TESTDATA BLOCKSIZE jN
 POSIX t1c2pfb init runtime txt executability writability
-INHANDLE OUTHANDLES UTC timestamp faux tagname READMEs Testname
+INHANDLE OUTHANDLES UTC timestamp faux tag_name READMEs Testname
 debhelper compat dh buildpackage uaccess udev AppStream plugdev dbgsym
-buildinfo dfsg
+buildinfo dfsg addons xargs
 
 Buildflags
 __END__

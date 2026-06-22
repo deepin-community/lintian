@@ -1,8 +1,8 @@
 # files/unicode/trojan -- lintian check script -*- perl -*-
 
-# Copyright © 1998 Christian Schwarz and Richard Braakman
-# Copyright © 2019 Chris Lamb <lamby@debian.org>
-# Copyright © 2020 Felix Lechner
+# Copyright (C) 1998 Christian Schwarz and Richard Braakman
+# Copyright (C) 2019 Chris Lamb <lamby@debian.org>
+# Copyright (C) 2020 Felix Lechner
 #
 # This program is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -16,7 +16,7 @@
 #
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, you can find it on the World Wide
-# Web at http://www.gnu.org/copyleft/gpl.html, or write to the Free
+# Web at https://www.gnu.org/copyleft/gpl.html, or write to the Free
 # Software Foundation, Inc., 51 Franklin St, Fifth Floor, Boston,
 # MA 02110-1301, USA.
 
@@ -27,7 +27,7 @@ use warnings;
 use utf8;
 
 use Const::Fast;
-use Unicode::UTF8 qw(decode_utf8 valid_utf8);
+use Unicode::UTF8 qw(decode_utf8 encode_utf8 valid_utf8);
 
 use Moo;
 use namespace::clean;
@@ -77,12 +77,12 @@ sub check_for_trojan {
         # all file names
         for my $character (keys %NAMES_BY_CHARACTER) {
 
-            $self->hint(
+            $self->pointed_hint(
                 'unicode-trojan',
+                $item->pointer,
                 'File name',
                 sprintf('U+%vX', $character),
-                $DOUBLE_QUOTE. $NAMES_BY_CHARACTER{$character}. $DOUBLE_QUOTE,
-                $item->name
+                $DOUBLE_QUOTE. $NAMES_BY_CHARACTER{$character}. $DOUBLE_QUOTE
             ) if $decoded_name =~ m{\Q$character\E};
         }
     }
@@ -90,21 +90,37 @@ sub check_for_trojan {
     return
       unless $item->is_script;
 
-    # slurping contents for now in hope of speed
-    my $contents = $item->decoded_utf8;
-    return
-      unless length $contents;
+    open(my $fd, '<', $item->unpacked_path)
+      or die encode_utf8('Cannot open ' . $item->unpacked_path);
 
-    for my $character (keys %NAMES_BY_CHARACTER) {
+    my $position = 1;
+    while (my $line = <$fd>) {
 
-        $self->hint(
-            'unicode-trojan',
-            'Contents',
-            sprintf('U+%vX', $character),
-            $DOUBLE_QUOTE . $NAMES_BY_CHARACTER{$character} . $DOUBLE_QUOTE,
-            $item->name
-        )if $contents =~ m{\Q$character\E};
+        chomp $line;
+
+        next
+          unless valid_utf8($line);
+
+        my $decoded = decode_utf8($line);
+
+        my $pointer = $item->pointer($position);
+
+        for my $character (keys %NAMES_BY_CHARACTER) {
+
+            $self->pointed_hint(
+                'unicode-trojan',
+                $pointer,
+                'Contents',
+                sprintf('U+%vX', $character),
+                $DOUBLE_QUOTE. $NAMES_BY_CHARACTER{$character}. $DOUBLE_QUOTE
+            )if $decoded =~ m{\Q$character\E};
+        }
+
+    } continue {
+        ++$position;
     }
+
+    close $fd;
 
     return;
 }

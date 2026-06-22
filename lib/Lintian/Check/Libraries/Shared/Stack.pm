@@ -1,8 +1,8 @@
 # libraries/shared/stack -- lintian check script -*- perl -*-
 
-# Copyright © 1998 Christian Schwarz
-# Copyright © 2018-2019 Chris Lamb <lamby@debian.org>
-# Copyright © 2021 Felix Lechner
+# Copyright (C) 1998 Christian Schwarz
+# Copyright (C) 2018-2019 Chris Lamb <lamby@debian.org>
+# Copyright (C) 2021 Felix Lechner
 #
 # This program is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -16,7 +16,7 @@
 #
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, you can find it on the World Wide
-# Web at http://www.gnu.org/copyleft/gpl.html, or write to the Free
+# Web at https://www.gnu.org/copyleft/gpl.html, or write to the Free
 # Software Foundation, Inc., 51 Franklin St, Fifth Floor, Boston,
 # MA 02110-1301, USA.
 
@@ -41,13 +41,21 @@ sub visit_installed_files {
     return
       unless @{$item->elf->{SONAME} // [] };
 
-    $self->hint('shared-library-lacks-stack-section',$item->name)
+    $self->pointed_hint('shared-library-lacks-stack-section',$item->pointer)
       if $self->processable->fields->declares('Architecture')
       && !exists $item->elf->{PH}{STACK};
 
-    $self->hint('executable-stack-in-shared-library', $item->name)
+    $self->pointed_hint('executable-stack-in-shared-library', $item->pointer)
       if exists $item->elf->{PH}{STACK}
-      && $item->elf->{PH}{STACK}{flags} ne 'rw-';
+      && $item->elf->{PH}{STACK}{flags} ne 'rw-'
+     # Once the following line is removed again, please also remove
+     # the Test-Architectures line in
+     # t/recipes/checks/libraries/shared/stack/shared-libs-exec-stack/eval/desc
+     # and the MIPS-related notes in
+     # tags/e/executable-stack-in-shared-library.tag. See
+     # https://bugs.debian.org/1025436 and
+     # https://bugs.debian.org/1022787 for details
+      && $self->processable->fields->value('Architecture') !~ /mips/;
 
     return;
 }
