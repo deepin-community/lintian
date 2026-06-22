@@ -1,6 +1,6 @@
 # languages/php/composer -- lintian check script -*- perl -*-
 #
-# Copyright © 2021 Felix Lechner
+# Copyright (C) 2021 Felix Lechner
 #
 # This program is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -14,7 +14,7 @@
 #
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, you can find it on the World Wide
-# Web at http://www.gnu.org/copyleft/gpl.html, or write to the Free
+# Web at https://www.gnu.org/copyleft/gpl.html, or write to the Free
 # Software Foundation, Inc., 51 Franklin St, Fifth Floor, Boston,
 # MA 02110-1301, USA.
 
@@ -45,14 +45,15 @@ sub source {
           unless $source_fields->declares($field);
 
         my $position = $source_fields->position($field);
-        my $pointer = "(in source paragraph) [debian/control:$position]";
+        my $pointer = $control->item->pointer($position);
 
         my $raw = $source_fields->value($field);
         my $relation = Lintian::Relation->new->load($raw);
 
-        my $condition = 'composer';
+        my $condition = 'composer:any';
 
-        $self->hint('composer-prerequisite', $field, $pointer)
+        $self->pointed_hint('composer-prerequisite', $pointer, $field,
+            '(in source paragraph)')
           if $relation->satisfies($condition);
     }
 
@@ -67,15 +68,15 @@ sub source {
               unless $installable_fields->declares($field);
 
             my $position = $installable_fields->position($field);
-            my $pointer
-              = "(in section for $installable) [debian/control:$position]";
+            my $pointer = $control->item->pointer($position);
 
             my $relation
               = $self->processable->binary_relation($installable, $field);
 
-            my $condition = 'composer';
+            my $condition = 'composer:any';
 
-            $self->hint('composer-prerequisite', $field, $pointer)
+            $self->pointed_hint('composer-prerequisite', $pointer, $field,
+                "(in section for $installable)")
               if $relation->satisfies($condition);
         }
     }

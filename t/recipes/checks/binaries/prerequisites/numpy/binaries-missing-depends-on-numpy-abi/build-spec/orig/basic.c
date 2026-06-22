@@ -3,6 +3,8 @@
 #include <stdio.h>
 #include <string.h>
 
+#define NPY_NO_DEPRECATED_API NPY_1_7_API_VERSION
+
 static void
 hardening_trigger(char *p, int i, void (*f)(char *))
 {
@@ -12,8 +14,9 @@ hardening_trigger(char *p, int i, void (*f)(char *))
     printf("%s", test);
 }
 
-void do_import_array(void)
+void * do_import_array(void)
 {
     import_array();
     hardening_trigger(NULL, 0, NULL);
+    return NULL;
 }

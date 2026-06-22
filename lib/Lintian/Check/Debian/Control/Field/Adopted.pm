@@ -1,8 +1,8 @@
 # debian/control/field/adopted -- lintian check script -*- perl -*-
 #
-# Copyright © 2004 Marc Brockschmidt
-# Copyright © 2020 Chris Lamb <lamby@debian.org>
-# Copyright © 2020-2021 Felix Lechner
+# Copyright (C) 2004 Marc Brockschmidt
+# Copyright (C) 2020 Chris Lamb <lamby@debian.org>
+# Copyright (C) 2020-2021 Felix Lechner
 #
 # This program is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -16,7 +16,7 @@
 #
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, you can find it on the World Wide
-# Web at http://www.gnu.org/copyleft/gpl.html, or write to the Free
+# Web at https://www.gnu.org/copyleft/gpl.html, or write to the Free
 # Software Foundation, Inc., 51 Franklin St, Fifth Floor, Boston,
 # MA 02110-1301, USA.
 
@@ -26,15 +26,10 @@ use v5.20;
 use warnings;
 use utf8;
 
-use Const::Fast;
-
 use Moo;
 use namespace::clean;
 
 with 'Lintian::Check';
-
-const my $LEFT_SQUARE_BRACKET => q{[};
-const my $RIGHT_SQUARE_BRACKET => q{]};
 
 sub source {
     my ($self) = @_;
@@ -42,8 +37,8 @@ sub source {
     my $control = $self->processable->debian_control;
     my $source_fields = $control->source_fields;
 
-    my $KNOWN_SOURCE_FIELDS= $self->profile->load_data('common/source-fields');
-    my $KNOWN_BINARY_FIELDS= $self->profile->load_data('fields/binary-fields');
+    my $KNOWN_SOURCE_FIELDS= $self->data->load('common/source-fields');
+    my $KNOWN_BINARY_FIELDS= $self->data->load('fields/binary-fields');
 
     for my $field ($source_fields->names) {
 
@@ -53,12 +48,15 @@ sub source {
           unless length $marker
           && length $bare;
 
+        my $control_item= $self->processable->debian_control->item;
+        my $position = $source_fields->position($field);
+        my $pointer = $control_item->pointer($position);
+
         # case-insensitive match
-        $self->hint('adopted-extended-field',$field,'(in section for source)',
-                $LEFT_SQUARE_BRACKET
-              . 'debian/control:'
-              . $source_fields->position($field)
-              . $RIGHT_SQUARE_BRACKET)
+        $self->pointed_hint(
+            'adopted-extended-field',$pointer,
+            '(in section for source)', $field
+          )
           if $marker =~ m{^ X }ix
           && $KNOWN_SOURCE_FIELDS->resembles($bare);
     }
@@ -74,15 +72,14 @@ sub source {
               unless length $marker
               && length $bare;
 
+            my $control_item= $self->processable->debian_control->item;
+            my $position = $installable_fields->position($field);
+            my $pointer = $control_item->pointer($position);
+
             # case-insensitive match
-            $self->hint(
-                'adopted-extended-field',
-                $field,
-                "(in section for $installable)",
-                $LEFT_SQUARE_BRACKET
-                  . 'debian/control:'
-                  . $installable_fields->position($field)
-                  . $RIGHT_SQUARE_BRACKET
+            $self->pointed_hint(
+                'adopted-extended-field', $pointer,
+                "(in section for $installable)", $field
               )
               if $marker =~ m{^ X }ix
               && $KNOWN_BINARY_FIELDS->resembles($bare);

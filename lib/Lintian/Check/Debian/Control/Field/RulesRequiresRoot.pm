@@ -1,8 +1,8 @@
 # debian/control/field/rules-requires-root -- lintian check script -*- perl -*-
 #
-# Copyright © 2004 Marc Brockschmidt
-# Copyright © 2020 Chris Lamb <lamby@debian.org>
-# Copyright © 2020-2021 Felix Lechner
+# Copyright (C) 2004 Marc Brockschmidt
+# Copyright (C) 2020 Chris Lamb <lamby@debian.org>
+# Copyright (C) 2020-2021 Felix Lechner
 #
 # This program is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -16,7 +16,7 @@
 #
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, you can find it on the World Wide
-# Web at http://www.gnu.org/copyleft/gpl.html, or write to the Free
+# Web at https://www.gnu.org/copyleft/gpl.html, or write to the Free
 # Software Foundation, Inc., 51 Franklin St, Fifth Floor, Boston,
 # MA 02110-1301, USA.
 
@@ -26,19 +26,12 @@ use v5.20;
 use warnings;
 use utf8;
 
-use Const::Fast;
 use List::SomeUtils qw(first_value);
 
 use Moo;
 use namespace::clean;
 
 with 'Lintian::Check';
-
-const my $COLON => q{:};
-const my $LEFT_PARENTHESIS => q{(};
-const my $RIGHT_PARENTHESIS => q{)};
-const my $LEFT_SQUARE_BRACKET => q{[};
-const my $RIGHT_SQUARE_BRACKET => q{]};
 
 sub source {
     my ($self) = @_;
@@ -49,42 +42,48 @@ sub source {
     my @r3_misspelled = grep { $_ ne 'Rules-Requires-Root' }
       grep { m{^ Rules? - Requires? - Roots? $}xi } $source_fields->names;
 
-    $self->hint('spelling-error-in-rules-requires-root',$_,
-            $LEFT_SQUARE_BRACKET
-          . 'debian/control:'
-          . $source_fields->position($_)
-          . $RIGHT_SQUARE_BRACKET)
-      for @r3_misspelled;
+    for my $field (@r3_misspelled) {
 
-    $self->hint('rules-do-not-require-root')
-      if $source_fields->value('Rules-Requires-Root') eq 'no';
+        my $control_item= $self->processable->debian_control->item;
+        my $position = $source_fields->position($field);
+        my $pointer = $control_item->pointer($position);
 
-    $self->hint('rules-require-root-explicitly')
+        $self->pointed_hint('spelling-error-in-rules-requires-root',
+            $pointer, $field);
+    }
+
+    my $control_item= $self->processable->debian_control->item;
+    my $position = $source_fields->position('Rules-Requires-Root');
+    my $pointer = $control_item->pointer($position);
+
+    $self->pointed_hint('rules-require-root-explicitly', $pointer)
       if $source_fields->declares('Rules-Requires-Root')
       && $source_fields->value('Rules-Requires-Root') ne 'no';
 
-    $self->hint('silent-on-rules-requiring-root')
-      unless $source_fields->declares('Rules-Requires-Root');
+    $self->pointed_hint('redundant-rules-requires-root-no-field', $pointer)
+      if $source_fields->declares('Rules-Requires-Root')
+      && $source_fields->value('Rules-Requires-Root') eq 'no';
 
     if (  !$source_fields->declares('Rules-Requires-Root')
         || $source_fields->value('Rules-Requires-Root') eq 'no') {
 
-        for my $other ($self->group->get_binary_processables) {
+        $self->pointed_hint('rules-do-not-require-root', $pointer);
+
+        for my $installable ($self->group->get_installables) {
 
             my $user_owned_item
               = first_value { $_->owner ne 'root' || $_->group ne 'root' }
-            @{$other->installed->sorted_list};
+            @{$installable->installed->sorted_list};
 
-            $self->hint(
-                'rules-silently-require-root',
-                $other->name,
-                $user_owned_item->name,
-                $LEFT_PARENTHESIS
-                  . $user_owned_item->owner
-                  . $COLON
-                  . $user_owned_item->group
-                  . $RIGHT_PARENTHESIS
-            )if defined $user_owned_item;
+            next
+              unless defined $user_owned_item;
+
+            my $owner = $user_owned_item->owner;
+            my $group = $user_owned_item->group;
+
+            $self->pointed_hint('rules-silently-require-root',
+                $pointer, $installable->name,
+                "($owner:$group)", $user_owned_item->name);
         }
     }
 

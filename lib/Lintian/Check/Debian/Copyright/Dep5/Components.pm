@@ -1,6 +1,6 @@
 # debian/copyright/dep5/components -- lintian check script -*- perl -*-
 
-# Copyright © 2021 Felix Lechner
+# Copyright (C) 2021 Felix Lechner
 #
 # This program is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -14,7 +14,7 @@
 #
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, you can find it on the World Wide
-# Web at http://www.gnu.org/copyleft/gpl.html, or write to the Free
+# Web at https://www.gnu.org/copyleft/gpl.html, or write to the Free
 # Software Foundation, Inc., 51 Franklin St, Fifth Floor, Boston,
 # MA 02110-1301, USA.
 
@@ -24,18 +24,15 @@ use v5.20;
 use warnings;
 use utf8;
 
-use Const::Fast;
 use List::Compare;
+use Syntax::Keyword::Try;
 
-use Lintian::Deb822::File;
+use Lintian::Deb822;
 
 use Moo;
 use namespace::clean;
 
 with 'Lintian::Check';
-
-const my $LEFT_SQUARE => q{[};
-const my $RIGHT_SQUARE => q{]};
 
 sub source {
     my ($self) = @_;
@@ -62,14 +59,17 @@ sub source {
 sub check_dep5_copyright {
     my ($self, $copyright_file) = @_;
 
-    my $contents = $copyright_file->decoded_utf8;
+    my $deb822 = Lintian::Deb822->new;
 
     my @sections;
+    try {
+        @sections = $deb822->read_file($copyright_file->unpacked_path);
 
-    my $deb822 = Lintian::Deb822::File->new;
-    eval { @sections = $deb822->parse_string($contents); };
+    } catch {
+        # may not be in DEP 5 format
+        return;
+    }
 
-    # may not be in DEP 5 format
     return
       unless @sections;
 
@@ -94,8 +94,7 @@ sub check_dep5_copyright {
 
     my @missing_components = $component_lc->get_Lonly;
 
-    $self->hint('add-component-copyright', $_,
-        $LEFT_SQUARE.$copyright_file->name. $RIGHT_SQUARE)
+    $self->pointed_hint('add-component-copyright', $copyright_file->pointer,$_)
       for @missing_components;
 
     return;

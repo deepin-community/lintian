@@ -1,9 +1,9 @@
 # fields/uploaders -- lintian check script (rewrite) -*- perl -*-
 #
-# Copyright © 2004 Marc Brockschmidt
+# Copyright (C) 2004 Marc Brockschmidt
 #
 # Parts of the code were taken from the old check script, which
-# was Copyright © 1998 Richard Braakman (also licensed under the
+# was Copyright (C) 1998 Richard Braakman (also licensed under the
 # GPL 2 or higher)
 #
 # This program is free software; you can redistribute it and/or modify
@@ -18,7 +18,7 @@
 #
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, you can find it on the World Wide
-# Web at http://www.gnu.org/copyleft/gpl.html, or write to the Free
+# Web at https://www.gnu.org/copyleft/gpl.html, or write to the Free
 # Software Foundation, Inc., 51 Franklin St, Fifth Floor, Boston,
 # MA 02110-1301, USA.
 
@@ -57,6 +57,32 @@ sub always {
 
         $self->hint('maintainer-also-in-uploaders')
           if $uploaders =~ m/\Q$maintainer/;
+    }
+
+    return;
+}
+
+sub source {
+    my ($self) = @_;
+
+    return
+      unless $self->processable->fields->declares('Uploaders');
+
+    my $debian_control = $self->processable->debian_control;
+
+    return
+      unless $debian_control->source_fields->declares('Uploaders');
+
+    my $uploaders = $debian_control->source_fields->value('Uploaders');
+    my $control_position
+      = $debian_control->source_fields->position('Uploaders');
+    my $control_pointer = $debian_control->item->pointer($control_position);
+
+    # check for empty field see  #783628
+    if ($uploaders =~ /,\s*,/) {
+        $self->pointed_hint('uploader-name-missing',$control_pointer,
+            'you have used a double comma');
+        $uploaders =~ s/,\s*,/,/g;
     }
 
     return;

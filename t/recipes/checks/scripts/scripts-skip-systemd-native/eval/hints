@@ -1,2 +1,0 @@
-scripts-skip-systemd-native-without (binary): maintainer-script-interpreter /bin/sh [control/postinst]
-scripts-skip-systemd-native-with (binary): maintainer-script-interpreter /bin/sh [control/postinst]

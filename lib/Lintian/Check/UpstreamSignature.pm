@@ -1,6 +1,6 @@
 # upstream-signature -- lintian check script -*- perl -*-
 #
-# Copyright © 2019 Felix Lechner
+# Copyright (C) 2019 Felix Lechner
 #
 # This program is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -14,7 +14,7 @@
 #
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, you can find it on the World Wide
-# Web at http://www.gnu.org/copyleft/gpl.html, or write to the Free
+# Web at https://www.gnu.org/copyleft/gpl.html, or write to the Free
 # Software Foundation, Inc., 51 Franklin St, Fifth Floor, Boston,
 # MA 02110-1301, USA.
 
@@ -35,7 +35,7 @@ sub source {
     my ($self) = @_;
 
     my $SIGNING_KEY_FILENAMES
-      = $self->profile->load_data('common/signing-key-filenames');
+      = $self->data->load('common/signing-key-filenames');
 
     my @keynames = $SIGNING_KEY_FILENAMES->all;
     my @keypaths
@@ -45,7 +45,11 @@ sub source {
 
     # in uscan's gittag mode,signature will never match
     my $watch = $self->processable->patched->resolve_path('debian/watch');
-    my $gittag = $watch && $watch->bytes =~ /pgpmode=gittag/;
+    my $gittag = $watch
+      && (
+        $watch->bytes =~ /pgpmode=gittag/ # d/watch v4
+        || $watch->bytes =~ /pgp-?mode: gittag/i # d/watch v5
+      );
 
     my @filenames = sort keys %{$self->processable->files};
     my @origtar= grep { /^.*\.orig(?:-[A-Za-z\d-]+)?\.tar\./ }
@@ -81,9 +85,14 @@ sub source {
     # check signatures
     my @allsigs = map { @{$signatures{$_}} } @origtar;
     for my $signature (@allsigs) {
+        my $sig_file = path($parentdir)->child($signature);
+        # Only try to slurp file if it exists. Otherwise Path::Tiny ≥
+        # 0.142 will bail out. (Returned empty string instead before
+        # that version.)
+        next unless $sig_file->is_file;
 
         # take from location near input file
-        my $contents = path($parentdir)->child($signature)->slurp;
+        my $contents = $sig_file->slurp;
 
         if ($contents =~ /^-----BEGIN PGP ARMORED FILE-----/m) {
 

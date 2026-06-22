@@ -1,9 +1,9 @@
 # binaries/static -- lintian check script -*- perl -*-
 
-# Copyright © 1998 Christian Schwarz and Richard Braakman
-# Copyright © 2012 Kees Cook
-# Copyright © 2017-2020 Chris Lamb <lamby@debian.org>
-# Copyright © 2021 Felix Lechner
+# Copyright (C) 1998 Christian Schwarz and Richard Braakman
+# Copyright (C) 2012 Kees Cook
+# Copyright (C) 2017-2020 Chris Lamb <lamby@debian.org>
+# Copyright (C) 2021 Felix Lechner
 #
 # This program is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -17,7 +17,7 @@
 #
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, you can find it on the World Wide
-# Web at http://www.gnu.org/copyleft/gpl.html, or write to the Free
+# Web at https://www.gnu.org/copyleft/gpl.html, or write to the Free
 # Software Foundation, Inc., 51 Franklin St, Fifth Floor, Boston,
 # MA 02110-1301, USA.
 
@@ -32,23 +32,47 @@ use namespace::clean;
 
 with 'Lintian::Check';
 
+# TODO the logic is duplicated in lib/Lintian/Check/Binaries/Hardening.pm
 has built_with_golang => (
     is => 'rw',
     lazy => 1,
     default => sub {
         my ($self) = @_;
 
-        my $built_with_golang = $self->processable->name =~ m/^golang-/;
+        # Check source package name starts with "golang-"
+        if ($self->processable->source_name =~ m/^golang-/) {
+            return 1;
+        }
 
-        my $source = $self->group->source;
+        # Check package section is golang
+        if ($self->processable->fields->value('Section') eq 'golang') {
+            return 1;
+        }
 
-        $built_with_golang
-          = $source->relation('Build-Depends-All')
-          ->satisfies('golang-go | golang-any')
-          if defined $source;
+        # Check binary package was built using golang
+        if (
+            $self->processable->fields->value('Built-Using')
+            =~ m/golang-\d\.\d+/
+            ||$self->processable->fields->value(
+                'Static-Built-Using')=~ m/golang-\d\.\d+/
+        ) {
+            return 1;
+        }
 
-        return $built_with_golang;
-    });
+        # Check binary package name starts with "golang-"
+        if ($self->processable->name =~ m/^golang-/) {
+            return 1;
+        }
+
+        # Check source package build-depends contains a golang compiler
+        if (defined($self->group->source)) {
+            return $self->group->source->relation('Build-Depends-All')
+              ->satisfies('golang-go | golang-any');
+        }
+
+        return 0;
+    }
+);
 
 sub visit_installed_files {
     my ($self, $item) = @_;
@@ -60,22 +84,22 @@ sub visit_installed_files {
       unless $item->is_file;
 
     return
-      unless $item->file_info =~ /^ [^,]* \b ELF \b /x;
+      unless $item->file_type =~ /^ [^,]* \b ELF \b /x;
 
     return
-      unless $item->file_info =~ m{ executable | shared [ ] object }x;
+      unless $item->file_type =~ m{ executable | shared [ ] object }x;
 
-    my $is_shared = $item->file_info =~ m/(shared object|pie executable)/;
+    my $is_shared = $item->file_type =~ m/(shared object)/;
 
-    # Some exceptions: files in /boot, /usr/lib/debug/*,
-    # named *-static or *.static, or *-static as
-    # package-name.
-    # Binaries built by the Go compiler are statically
-    # linked by default.
-    # klibc binaries appear to be static.
-    # Location of debugging symbols.
-    # ldconfig must be static.
-    $self->hint('statically-linked-binary', $item)
+   # Some exceptions: files in /boot, /usr/lib/debug/*,
+   # named *-static or *.static, or *-static as
+   # package-name.
+   # Binaries built by the Go compiler not using any cgo are statically linked:
+   # https://wiki.debian.org/StaticLinking#Go
+   # klibc binaries appear to be static.
+   # Location of debugging symbols.
+   # ldconfig must be static.
+    $self->pointed_hint('statically-linked-binary', $item->pointer)
       if !$is_shared
       && !exists $item->elf->{NEEDED}
       && $item->name !~ m{^boot/}

@@ -1,8 +1,8 @@
 # libraries/shared/trigger/ldconfig -- lintian check script -*- perl -*-
 
-# Copyright © 1998 Christian Schwarz
-# Copyright © 2018-2019 Chris Lamb <lamby@debian.org>
-# Copyright © 2021 Felix Lechner
+# Copyright (C) 1998 Christian Schwarz
+# Copyright (C) 2018-2019 Chris Lamb <lamby@debian.org>
+# Copyright (C) 2021 Felix Lechner
 #
 # This program is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -16,7 +16,7 @@
 #
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, you can find it on the World Wide
-# Web at http://www.gnu.org/copyleft/gpl.html, or write to the Free
+# Web at https://www.gnu.org/copyleft/gpl.html, or write to the Free
 # Software Foundation, Inc., 51 Franklin St, Fifth Floor, Boston,
 # MA 02110-1301, USA.
 
@@ -47,7 +47,8 @@ has soname_by_filename => (
         }
 
         return \%soname_by_filename;
-    });
+    }
+);
 
 has must_call_ldconfig => (is => 'rw', default => sub { [] });
 
@@ -96,15 +97,15 @@ sub installable {
 }
 
 sub needs_ldconfig {
-    my ($self, $file) = @_;
+    my ($self, $item) = @_;
 
    # Libraries that should only be used in the presence of certain capabilities
    # may be located in subdirectories of the standard ldconfig search path with
    # one of the following names.
-    my $HWCAP_DIRS = $self->profile->load_data('shared-libs/hwcap-dirs');
-    my @ldconfig_folders = @{$self->profile->architectures->ldconfig_folders};
+    my $HWCAP_DIRS = $self->data->load('shared-libs/hwcap-dirs');
+    my @ldconfig_folders = @{$self->data->architectures->ldconfig_folders};
 
-    my $dirname = $file->dirname;
+    my $dirname = $item->dirname;
     my $encapsulator;
     do {
         $dirname =~ s{ ([^/]+) / $}{}x;

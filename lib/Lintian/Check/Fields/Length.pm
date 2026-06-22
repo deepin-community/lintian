@@ -1,10 +1,10 @@
 # fields/length -- lintian check script -*- perl -*-
 #
-# Copyright © 2019 Sylvestre Ledru
-# Copyright © 2019-2020 Chris Lamb <lamby@debian.org>
+# Copyright (C) 2019 Sylvestre Ledru
+# Copyright (C) 2019-2020 Chris Lamb <lamby@debian.org>
 #
 # Parts of the code were taken from the old check script, which
-# was Copyright © 1998 Richard Braakman (also licensed under the
+# was Copyright (C) 1998 Richard Braakman (also licensed under the
 # GPL 2 or higher)
 #
 # This program is free software; you can redistribute it and/or modify
@@ -19,7 +19,7 @@
 #
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, you can find it on the World Wide
-# Web at http://www.gnu.org/copyleft/gpl.html, or write to the Free
+# Web at https://www.gnu.org/copyleft/gpl.html, or write to the Free
 # Software Foundation, Inc., 51 Franklin St, Fifth Floor, Boston,
 # MA 02110-1301, USA.
 
@@ -46,6 +46,7 @@ my @ALLOWED_FIELDS = qw(
   Package-List
   Installed-Build-Depends
   Checksums-Sha256
+  Static-Built-Using
 );
 
 sub always {
@@ -59,8 +60,7 @@ sub always {
 
     # longer than maximum
     my @long= grep {
-        length $self->processable->fields->untrimmed_value($_)
-          > $MAXIMUM_LENGTH
+        length $self->processable->fields->untrimmed_value($_)> $MAXIMUM_LENGTH
     }@all;
 
     # filter allowed fields

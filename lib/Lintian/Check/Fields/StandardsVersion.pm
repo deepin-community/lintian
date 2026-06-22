@@ -1,8 +1,8 @@
 # fields/standards-version -- lintian check script -*- perl -*-
 
-# Copyright © 1998 Christian Schwarz and Richard Braakman
-# Copyright © 2008-2009 Russ Allbery
-# Copyright © 2020 Chris Lamb <lamby@debian.org>
+# Copyright (C) 1998 Christian Schwarz and Richard Braakman
+# Copyright (C) 2008-2009 Russ Allbery
+# Copyright (C) 2020 Chris Lamb <lamby@debian.org>
 #
 # This program is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -16,7 +16,7 @@
 #
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, you can find it on the World Wide
-# Web at http://www.gnu.org/copyleft/gpl.html, or write to the Free
+# Web at https://www.gnu.org/copyleft/gpl.html, or write to the Free
 # Software Foundation, Inc., 51 Franklin St, Fifth Floor, Boston,
 # MA 02110-1301, USA.
 
@@ -70,11 +70,11 @@ sub source {
     my $compliance_normalized
       = $compliance_major. $DOT. $compliance_minor. $DOT. $compliance_patch;
 
-    my $policy_releases = $self->profile->policy_releases;
+    my $policy_releases = $self->data->policy_releases;
     my $latest_standard = $policy_releases->latest_version;
 
     my ($latest_major, $latest_minor, $latest_patch)
-      = split(/[.]/, $latest_standard, $MAXIMUM_COMPONENTS_ANALYZED);
+      = ((split(/[.]/, $latest_standard))[0..$MAXIMUM_COMPONENTS_ANALYZED]);
 
     # a fourth digit is a non-normative change in policy
     my $latest_normalized
@@ -93,13 +93,28 @@ sub source {
     $changelog_epoch //= $policy_releases->epoch($latest_standard);
     $distribution //= $EMPTY;
 
+    if (defined $entry) {
+
+        my $changes = $entry->Changes;
+
+        if ($changes
+            =~ /(?:standards[ -]?version|\bs-v:?\s).*?\b(\d+\.\d+\.\d+)(?:\.\d+)?\b(?!.*\b\d+\.\d+\.\d+(?:\.\d+)?\b)/i
+        ) {
+            my $changelog_standard = $1;
+
+            $self->hint('standards-version-inconsistent',
+                "$compliance_normalized != $changelog_standard")
+              if $changelog_standard ne $compliance_normalized;
+        }
+    }
+
     unless ($policy_releases->is_known($compliance_standard)) {
 
         # could be newer
         if (versioncmp($compliance_standard, $latest_standard) == 1) {
 
             $self->hint('newer-standards-version',
-                "$compliance_standard (current is $latest_standard)")
+                "$compliance_standard (current is $latest_normalized)")
               unless $distribution =~ /backports/;
 
         } else {
@@ -146,7 +161,7 @@ sub source {
       = grep { $_ <= $changelog_epoch } @newer_normative_epochs;
 
     my $outdated_illustration
-      = "$compliance_standard (released $compliance_date) (current is $latest_standard)";
+      = "$compliance_standard (released $compliance_date) (current is $latest_normalized)";
 
     # use normative to prevent tag changes on minor new policy edits
     $self->hint('out-of-date-standards-version', $outdated_illustration)

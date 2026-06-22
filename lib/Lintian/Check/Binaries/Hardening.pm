@@ -1,9 +1,9 @@
 # binaries/hardening -- lintian check script -*- perl -*-
 
-# Copyright © 1998 Christian Schwarz and Richard Braakman
-# Copyright © 2012 Kees Cook
-# Copyright © 2017-2020 Chris Lamb <lamby@debian.org>
-# Copyright © 2021 Felix Lechner
+# Copyright (C) 1998 Christian Schwarz and Richard Braakman
+# Copyright (C) 2012 Kees Cook
+# Copyright (C) 2017-2020 Chris Lamb <lamby@debian.org>
+# Copyright (C) 2021 Felix Lechner
 #
 # This program is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -17,7 +17,7 @@
 #
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, you can find it on the World Wide
-# Web at http://www.gnu.org/copyleft/gpl.html, or write to the Free
+# Web at https://www.gnu.org/copyleft/gpl.html, or write to the Free
 # Software Foundation, Inc., 51 Franklin St, Fifth Floor, Boston,
 # MA 02110-1301, USA.
 
@@ -27,16 +27,10 @@ use v5.20;
 use warnings;
 use utf8;
 
-use Const::Fast;
-
 use Moo;
 use namespace::clean;
 
 with 'Lintian::Check';
-
-const my $COLON => q{:};
-const my $LEFT_SQUARE_BRACKET => q{[};
-const my $RIGHT_SQUARE_BRACKET => q{]};
 
 has HARDENED_FUNCTIONS => (
     is => 'rw',
@@ -44,8 +38,9 @@ has HARDENED_FUNCTIONS => (
     default => sub {
         my ($self) = @_;
 
-        return $self->profile->load_data('binaries/hardened-functions');
-    });
+        return $self->data->load('binaries/hardened-functions');
+    }
+);
 
 has recommended_hardening_features => (
     is => 'rw',
@@ -55,7 +50,7 @@ has recommended_hardening_features => (
 
         my %recommended_hardening_features;
 
-        my $hardening_buildflags = $self->profile->hardening_buildflags;
+        my $hardening_buildflags = $self->data->hardening_buildflags;
         my $architecture = $self->processable->fields->value('Architecture');
 
         %recommended_hardening_features
@@ -64,25 +59,73 @@ has recommended_hardening_features => (
           if $architecture ne 'all';
 
         return \%recommended_hardening_features;
-    });
+    }
+);
 
+# TODO the logic is duplicated in lib/Lintian/Check/Binaries/Static.pm
 has built_with_golang => (
     is => 'rw',
     lazy => 1,
     default => sub {
         my ($self) = @_;
 
-        my $built_with_golang = $self->processable->name =~ m/^golang-/;
+        # Check source package name starts with "golang-"
+        if ($self->processable->source_name =~ m/^golang-/) {
+            return 1;
+        }
 
-        my $source = $self->group->source;
+        # Check package section is golang
+        if ($self->processable->fields->value('Section') eq 'golang') {
+            return 1;
+        }
 
-        $built_with_golang
-          = $source->relation('Build-Depends-All')
-          ->satisfies('golang-go | golang-any')
-          if defined $source;
+        # Check binary package was built using golang
+        if (
+            $self->processable->fields->value('Built-Using')
+            =~ m/golang-\d\.\d+/
+            ||$self->processable->fields->value(
+                'Static-Built-Using')=~ m/golang-\d\.\d+/
+        ) {
+            return 1;
+        }
 
-        return $built_with_golang;
-    });
+        # Check binary package name starts with "golang-"
+        if ($self->processable->name =~ m/^golang-/) {
+            return 1;
+        }
+
+        # Check source package build-depends contains a golang compiler
+        if (defined($self->group->source)) {
+            return $self->group->source->relation('Build-Depends-All')
+              ->satisfies('golang-go | golang-any');
+        }
+
+        return 0;
+    }
+);
+
+has built_with_rust => (
+    is => 'rw',
+    lazy => 1,
+    default => sub {
+        my ($self) = @_;
+
+        # Check binary package was built using rustc
+        if ($self->processable->fields->value('Built-Using')=~ m/rustc/
+            ||$self->processable->fields->value('Static-Built-Using')
+            =~ m/rustc/) {
+            return 1;
+        }
+
+        # Check source package build-depends contains rustc
+        if (defined($self->group->source)) {
+            return $self->group->source->relation('Build-Depends-All')
+              ->satisfies('rustc');
+        }
+
+        return 0;
+    }
+);
 
 sub visit_installed_files {
     my ($self, $item) = @_;
@@ -95,7 +138,7 @@ sub visit_installed_files {
         next
           unless $symbol->section eq 'UND';
 
-        if ($symbol->name =~ /^__(\S+)_chk$/) {
+        if ($symbol->name =~ /^__(\S+)_chk(|ieee128)$/) {
 
             my $vulnerable = $1;
             push(@elf_hardened, $vulnerable)
@@ -108,11 +151,11 @@ sub visit_installed_files {
         }
     }
 
-    $self->hint('hardening-no-fortify-functions',
-        $LEFT_SQUARE_BRACKET . $item->name . $RIGHT_SQUARE_BRACKET)
+    $self->pointed_hint('hardening-no-fortify-functions', $item->pointer)
       if @elf_unhardened
       && !@elf_hardened
       && !$self->built_with_golang
+      && !$self->built_with_rust
       && $self->recommended_hardening_features->{fortify};
 
     for my $member_name (keys %{$item->elf_by_member}) {
@@ -138,12 +181,8 @@ sub visit_installed_files {
             }
         }
 
-        $self->hint('hardening-no-fortify-functions',$member_name,
-                $LEFT_SQUARE_BRACKET
-              . $item->name
-              . $COLON
-              . $member_name
-              . $RIGHT_SQUARE_BRACKET)
+        $self->pointed_hint('hardening-no-fortify-functions',
+            $item->pointer, $member_name)
           if @member_unhardened
           && !@member_hardened
           && !$self->built_with_golang
@@ -157,24 +196,24 @@ sub visit_installed_files {
       unless $item->is_file;
 
     return
-      if $item->file_info !~ m{^ [^,]* \b ELF \b }x
-      || $item->file_info !~ m{ \b executable | shared [ ] object \b }x;
+      if $item->file_type !~ m{^ [^,]* \b ELF \b }x
+      || $item->file_type !~ m{ \b executable | shared [ ] object \b }x;
 
     # dynamically linked?
     return
       unless exists $item->elf->{NEEDED};
 
-    $self->hint('hardening-no-relro', $item)
+    $self->pointed_hint('hardening-no-relro', $item->pointer)
       if $self->recommended_hardening_features->{relro}
       && !$self->built_with_golang
       && !$item->elf->{PH}{RELRO};
 
-    $self->hint('hardening-no-bindnow', $item)
+    $self->pointed_hint('hardening-no-bindnow', $item->pointer)
       if $self->recommended_hardening_features->{bindnow}
       && !$self->built_with_golang
       && !exists $item->elf->{FLAGS_1}{NOW};
 
-    $self->hint('hardening-no-pie', $item)
+    $self->pointed_hint('hardening-no-pie', $item->pointer)
       if $self->recommended_hardening_features->{pie}
       && !$self->built_with_golang
       && $item->elf->{'ELF-HEADER'}{Type} =~ m{^ EXEC }x;

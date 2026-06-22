@@ -1,8 +1,8 @@
 # debian/control/field/empty -- lintian check script -*- perl -*-
 #
-# Copyright © 2004 Marc Brockschmidt
-# Copyright © 2020 Chris Lamb <lamby@debian.org>
-# Copyright © 2020-2021 Felix Lechner
+# Copyright (C) 2004 Marc Brockschmidt
+# Copyright (C) 2020 Chris Lamb <lamby@debian.org>
+# Copyright (C) 2020-2021 Felix Lechner
 #
 # This program is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -16,7 +16,7 @@
 #
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, you can find it on the World Wide
-# Web at http://www.gnu.org/copyleft/gpl.html, or write to the Free
+# Web at https://www.gnu.org/copyleft/gpl.html, or write to the Free
 # Software Foundation, Inc., 51 Franklin St, Fifth Floor, Boston,
 # MA 02110-1301, USA.
 
@@ -26,15 +26,10 @@ use v5.20;
 use warnings;
 use utf8;
 
-use Const::Fast;
-
 use Moo;
 use namespace::clean;
 
 with 'Lintian::Check';
-
-const my $LEFT_SQUARE_BRACKET => q{[};
-const my $RIGHT_SQUARE_BRACKET => q{]};
 
 sub source {
     my ($self) = @_;
@@ -45,12 +40,17 @@ sub source {
     my @empty_source_fields
       = grep { !length $source_fields->value($_) } $source_fields->names;
 
-    $self->hint('debian-control-has-empty-field', $_, '(in source paragraph)',
-            $LEFT_SQUARE_BRACKET
-          . 'debian/control:'
-          . $source_fields->position($_)
-          . $RIGHT_SQUARE_BRACKET)
-      for @empty_source_fields;
+    for my $field (@empty_source_fields) {
+
+        my $control_item= $self->processable->debian_control->item;
+        my $position = $source_fields->position($field);
+        my $pointer = $control_item->pointer($position);
+
+        $self->pointed_hint(
+            'debian-control-has-empty-field', $pointer,
+            '(in source paragraph)', $field
+        );
+    }
 
     for my $installable ($control->installables) {
         my $installable_fields = $control->installable_fields($installable);
@@ -59,15 +59,17 @@ sub source {
           = grep { !length $installable_fields->value($_) }
           $installable_fields->names;
 
-        $self->hint(
-            'debian-control-has-empty-field',
-            $_,
-            "(in section for $installable)",
-            $LEFT_SQUARE_BRACKET
-              . 'debian/control:'
-              . $installable_fields->position($_)
-              . $RIGHT_SQUARE_BRACKET
-        )for @empty_installable_fields;
+        for my $field (@empty_installable_fields) {
+
+            my $control_item= $self->processable->debian_control->item;
+            my $position = $installable_fields->position($field);
+            my $pointer = $control_item->pointer($position);
+
+            $self->pointed_hint(
+                'debian-control-has-empty-field',$pointer,
+                "(in section for $installable)", $field
+            );
+        }
     }
 
     return;

@@ -1,8 +1,8 @@
 # debian/control/field/description/duplicate -- lintian check script -*- perl -*-
 #
-# Copyright © 2004 Marc Brockschmidt
-# Copyright © 2020 Chris Lamb <lamby@debian.org>
-# Copyright © 2020-2021 Felix Lechner
+# Copyright (C) 2004 Marc Brockschmidt
+# Copyright (C) 2020 Chris Lamb <lamby@debian.org>
+# Copyright (C) 2020-2021 Felix Lechner
 #
 # This program is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -16,7 +16,7 @@
 #
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, you can find it on the World Wide
-# Web at http://www.gnu.org/copyleft/gpl.html, or write to the Free
+# Web at https://www.gnu.org/copyleft/gpl.html, or write to the Free
 # Software Foundation, Inc., 51 Franklin St, Fifth Floor, Boston,
 # MA 02110-1301, USA.
 
@@ -45,15 +45,14 @@ sub source {
 
     for my $installable ($control->installables) {
 
-        my $description
-          = $control->installable_fields($installable)
-          ->untrimmed_value('Description');
-
-        next
-          unless length $description;
-
         next
           if $control->installable_package_type($installable) eq 'udeb';
+
+        my $installable_fields = $control->installable_fields($installable);
+
+        my $description = $installable_fields->untrimmed_value('Description');
+        next
+          unless length $description;
 
         my ($synopsis, $extended) = split(/\n/, $description, 2);
 
@@ -82,9 +81,11 @@ sub source {
         next
           if $synopsis =~ m/\$\{.+\}/;
 
-        $self->hint('duplicate-short-description',
-            (sort @{$installables_by_synopsis{$synopsis}}))
-          if scalar @{$installables_by_synopsis{$synopsis}} > 1;
+        $self->pointed_hint(
+            'duplicate-short-description',
+            $control->item->pointer,
+            (sort @{$installables_by_synopsis{$synopsis}})
+        )if scalar @{$installables_by_synopsis{$synopsis}} > 1;
     }
 
     # check for duplicate long description
@@ -94,9 +95,11 @@ sub source {
         next
           if $extended =~ m/\$\{.+\}/;
 
-        $self->hint('duplicate-long-description',
-            (sort @{$installables_by_exended{$extended}}))
-          if scalar @{$installables_by_exended{$extended}} > 1;
+        $self->pointed_hint(
+            'duplicate-long-description',
+            $control->item->pointer,
+            (sort @{$installables_by_exended{$extended}})
+        )if scalar @{$installables_by_exended{$extended}} > 1;
     }
 
     return;

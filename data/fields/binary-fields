@@ -9,6 +9,7 @@ Pre-Depends
 Recommends
 Suggests
 Enhances
+Commands
 Conflicts
 Provides
 Replaces
@@ -27,6 +28,7 @@ Origin
 Multi-Arch
 Build-Ids
 Built-Using
+Static-Built-Using
 Ruby-Versions
 Ghc-Package
 Gstreamer-Version
@@ -38,6 +40,7 @@ Gstreamer-Decoders
 Lua-Versions
 Auto-Built-Package
 X-Cargo-Built-Using
+Protected
 
 # Special-case, original-maintainer is not ok in Debian, but we allow
 # it in any non-Debian profile by default.

@@ -1,8 +1,8 @@
 # desktop/gnome/gir/substvars -- lintian check script -*- perl -*-
 #
-# Copyright © 2004 Marc Brockschmidt
-# Copyright © 2020 Chris Lamb <lamby@debian.org>
-# Copyright © 2020-2021 Felix Lechner
+# Copyright (C) 2004 Marc Brockschmidt
+# Copyright (C) 2020 Chris Lamb <lamby@debian.org>
+# Copyright (C) 2020-2021 Felix Lechner
 #
 # This program is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -16,7 +16,7 @@
 #
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, you can find it on the World Wide
-# Web at http://www.gnu.org/copyleft/gpl.html, or write to the Free
+# Web at https://www.gnu.org/copyleft/gpl.html, or write to the Free
 # Software Foundation, Inc., 51 Franklin St, Fifth Floor, Boston,
 # MA 02110-1301, USA.
 
@@ -26,6 +26,10 @@ use v5.20;
 use warnings;
 use utf8;
 
+use Const::Fast;
+
+const my $DOLLAR => q{$};
+
 use Moo;
 use namespace::clean;
 
@@ -34,19 +38,19 @@ with 'Lintian::Check';
 sub source {
     my ($self) = @_;
 
-    my $control = $self->processable->debian_control;
+    my $debian_control = $self->processable->debian_control;
 
-    for my $installable ($control->installables) {
+    for my $installable ($debian_control->installables) {
 
         next
           unless $installable =~ m{ gir [\d.]+ - .* - [\d.]+ $}x;
 
         my $relation= $self->processable->binary_relation($installable, 'all');
 
-        $self->hint(
+        $self->pointed_hint(
             'gobject-introspection-package-missing-depends-on-gir-depends',
-            $installable)
-          unless $relation->satisfies('${gir:Depends}');
+            $debian_control->item->pointer,$installable)
+          unless $relation->satisfies($DOLLAR . '{gir:Depends}');
     }
 
     return;

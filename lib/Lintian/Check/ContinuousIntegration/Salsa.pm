@@ -1,6 +1,6 @@
 # continuous-integration/salsa -- lintian check script -*- perl -*-
 
-# Copyright © 2020 Felix Lechner
+# Copyright (C) 2020 Felix Lechner
 #
 # This program is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -14,7 +14,7 @@
 #
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, you can find it on the World Wide
-# Web at http://www.gnu.org/copyleft/gpl.html, or write to the Free
+# Web at https://www.gnu.org/copyleft/gpl.html, or write to the Free
 # Software Foundation, Inc., 51 Franklin St, Fifth Floor, Boston,
 # MA 02110-1301, USA.
 
@@ -39,6 +39,7 @@ with 'Lintian::Check';
 my @KNOWN_LOCATIONS = qw(
   debian/salsa-ci.yml
   debian/gitlab-ci.yml
+  debian/.gitlab-ci.yml
   gitlab-ci.yml
   .gitlab-ci.yml
 );
@@ -52,14 +53,16 @@ sub visit_patched_files {
     return
       unless any { $item->name eq $_ } @KNOWN_LOCATIONS;
 
-    $self->hint('specification', $item->name);
+    $self->pointed_hint('specification', $item->pointer);
 
     return
       unless $item->is_open_ok;
 
-    my $yaml = LoadFile($item->unpacked_path);
-    return
-      unless defined $yaml;
+    my $yaml = eval { LoadFile($item->unpacked_path) };
+    if (!defined $yaml) {
+        $self->pointed_hint('invalid-yaml', $item->pointer);
+        return;
+    }
 
 # traditionally examined via codesearch
 # https://codesearch.debian.net/search?q=salsa-ci-team%2Fpipeline%2Fraw%2Fmaster%2Fsalsa-ci.yml&literal=1
@@ -89,7 +92,7 @@ sub visit_patched_files {
         }
     }
 
-    $self->hint('include', $item->name, $_) for @includes;
+    $self->pointed_hint('include', $item->pointer, $_) for @includes;
 
     return;
 }

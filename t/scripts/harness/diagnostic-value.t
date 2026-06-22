@@ -1,6 +1,6 @@
 #!/usr/bin/perl
 
-# Copyright © 2020 Felix Lechner
+# Copyright (C) 2020 Felix Lechner
 #
 # This program is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -14,7 +14,7 @@
 #
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, you can find it on the World Wide
-# Web at http://www.gnu.org/copyleft/gpl.html, or write to the Free
+# Web at https://www.gnu.org/copyleft/gpl.html, or write to the Free
 # Software Foundation, Inc., 51 Franklin St, Fifth Floor, Boston,
 # MA 02110-1301, USA.
 
@@ -83,7 +83,9 @@ my $missing = scalar @undeclared;
 my $total = scalar @testpaths;
 diag "$missing tests out of $total have no declared diagnostic value.";
 
-diag "Test with unknown purpose: $_" for @undeclared;
+diag
+"Test with unknown purpose: $_.\nAdd expected results to eval/hints, or 'Test-Against' to eval/desc\nSee also: t/recipes/README."
+  for @undeclared;
 
 my $exceptions = List::Compare->new(\@undeclared, \@known_undeclared);
 my @unknown = $exceptions->get_Lonly;

@@ -1,8 +1,8 @@
 # template/dh-make/control/vcs -- lintian check script -*- perl -*-
 #
-# Copyright © 2004 Marc Brockschmidt
-# Copyright © 2020 Chris Lamb <lamby@debian.org>
-# Copyright © 2020-2021 Felix Lechner
+# Copyright (C) 2004 Marc Brockschmidt
+# Copyright (C) 2020 Chris Lamb <lamby@debian.org>
+# Copyright (C) 2020-2021 Felix Lechner
 #
 # This program is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -16,7 +16,7 @@
 #
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, you can find it on the World Wide
-# Web at http://www.gnu.org/copyleft/gpl.html, or write to the Free
+# Web at https://www.gnu.org/copyleft/gpl.html, or write to the Free
 # Software Foundation, Inc., 51 Franklin St, Fifth Floor, Boston,
 # MA 02110-1301, USA.
 
@@ -34,11 +34,11 @@ with 'Lintian::Check';
 sub source {
     my ($self) = @_;
 
-    my $file = $self->processable->patched->resolve_path('debian/control');
+    my $item = $self->processable->debian_control->item;
     return
-      unless $file;
+      unless defined $item;
 
-    my @lines = split(/\n/, $file->decoded_utf8);
+    my @lines = split(/\n/, $item->decoded_utf8);
 
     my $line;
     my $position = 1;
@@ -52,8 +52,10 @@ sub source {
                        (?:\?p=)?collab-maint/<pkg>\.git}smx
         ) {
 
-            $self->hint('control-file-contains-dh-make-vcs-comment',
-                $line, "[debian/control:$position]");
+            my $pointer = $item->pointer($position);
+
+            $self->pointed_hint('control-file-contains-dh-make-vcs-comment',
+                $pointer, $line);
 
             # once per source
             last;

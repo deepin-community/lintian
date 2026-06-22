@@ -1,6 +1,6 @@
 # modprobe -- lintian check script -*- perl -*-
 
-# Copyright © 1998 Christian Schwarz and Richard Braakman
+# Copyright (C) 1998 Christian Schwarz and Richard Braakman
 #
 # This program is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -14,7 +14,7 @@
 #
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, you can find it on the World Wide
-# Web at http://www.gnu.org/copyleft/gpl.html, or write to the Free
+# Web at https://www.gnu.org/copyleft/gpl.html, or write to the Free
 # Software Foundation, Inc., 51 Franklin St, Fifth Floor, Boston,
 # MA 02110-1301, USA.
 
@@ -31,21 +31,44 @@ use namespace::clean;
 
 with 'Lintian::Check';
 
+sub visit_patched_files {
+    my ($self, $item) = @_;
+
+    return
+      unless $item->dirname eq 'debian/';
+
+    if ($item->basename eq 'install' || $item->basename =~ /\.install$/) {
+        return unless $item->is_open_ok;
+
+        my @lines = split(/\n/, $item->decoded_utf8);
+        for my $i (0 .. $#lines) {
+            my $line = $lines[$i];
+            if ($line =~ /^debian\/.+[[:blank:]]+.+\/modprobe\.d.?$/) {
+                $self->pointed_hint('dh-install-instead-of-dh-installmodules',
+                    $item->pointer($i + 1));
+            }
+        }
+    }
+    return;
+}
+
 sub visit_installed_files {
-    my ($self, $file) = @_;
+    my ($self, $item) = @_;
 
-    if (   $file->name =~ m{^etc/modprobe\.d/(.+)$}
-        && $1 !~ /\.conf$/
-        && !$file->is_dir) {
-
-        $self->hint('non-conf-file-in-modprobe.d', $file->name);
-
-    } elsif ($file->name =~ m{^etc/modprobe\.d/(.+)$}
-        || $file->name =~ m{^etc/modules-load\.d/(.+)$}) {
-
-        my @obsolete = uniq($file->bytes =~ /^\s*(install|remove)/mg);
-        $self->hint('obsolete-command-in-modprobe.d-file', $file->name, $_)
-          for @obsolete;
+    if ($item->name =~ m{ ^(usr/lib|etc)/(modprobe|modules-load)\.d/. }x) {
+        if ($item->is_dir) {
+            $self->pointed_hint('directory-in-modprobe.d', $item->pointer);
+        } elsif ($item->name !~ m{ [.]conf $}x) {
+            $self->pointed_hint('non-conf-file-in-modprobe.d', $item->pointer);
+        } else {
+            if ($item->name =~ m{ ^etc/(modprobe|modules-load)\.d/. }x) {
+                $self->pointed_hint('file-in-etc-modprobe.d', $item->pointer);
+            }
+            my @obsolete = ($item->bytes =~ m{^ \s* ( install | remove ) }gmx);
+            $self->pointed_hint('obsolete-command-in-modprobe.d-file',
+                $item->pointer, $_)
+              for uniq @obsolete;
+        }
     }
 
     return;
